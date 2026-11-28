@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.chrome-commands",
+  "name": "Chrome Commands example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "commands.json"
+  },
+  "capabilities": [
+    "ui.command"
+  ],
+  "slots": [
+    {
+      "id": "chrome-commands",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT"
+}

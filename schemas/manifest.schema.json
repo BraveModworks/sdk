@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS declarative manifest v1 (structural checks)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "version",
+    "sdk",
+    "entry",
+    "capabilities",
+    "slots",
+    "license"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z](?:[a-z0-9]|-(?=[a-z0-9])){0,47}(?:\\.[a-z](?:[a-z0-9]|-(?=[a-z0-9])){0,47}){2,}$",
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$",
+      "maxLength": 40
+    },
+    "sdk": {
+      "type": "string",
+      "pattern": "^>=(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*) <(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$",
+      "maxLength": 85
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path"
+      ],
+      "properties": {
+        "kind": {
+          "const": "declarative"
+        },
+        "path": {
+          "enum": [
+            "layout.json",
+            "file-chooser.json",
+            "toolbar.json",
+            "theme.json",
+            "commands.json",
+            "sidebar.json"
+          ]
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ui.layout.tabs",
+          "ui.layout.rows",
+          "settings.local",
+          "ui.file-chooser",
+          "ui.layout.toolbar",
+          "ui.theme",
+          "ui.command",
+          "ui.sidebar"
+        ]
+      }
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "mode"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "tab-strip",
+              "file-chooser",
+              "toolbar",
+              "chrome-theme",
+              "chrome-commands",
+              "chrome-sidebar"
+            ]
+          },
+          "mode": {
+            "const": "exclusive"
+          }
+        }
+      }
+    },
+    "settingsSchema": {
+      "const": "settings.schema.json"
+    },
+    "license": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.+-]+$",
+      "maxLength": 64
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path"
+          ],
+          "properties": {
+            "kind": {
+              "const": "declarative"
+            },
+            "path": {
+              "const": "layout.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "enum": [
+              "ui.layout.tabs",
+              "ui.layout.rows",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.layout.tabs"
+          }
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "mode"
+            ],
+            "properties": {
+              "id": {
+                "const": "tab-strip"
+              },
+              "mode": {
+                "const": "exclusive"
+              }
+            }
+          }
+        },
+        "settingsSchema": {
+          "const": "settings.schema.json"
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "file-chooser.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.file-chooser",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.file-chooser"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "file-chooser",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "toolbar.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.layout.toolbar",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.layout.toolbar"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "toolbar",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "theme.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.theme",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.theme"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "chrome-theme",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "commands.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.command",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.command"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "chrome-commands",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "sidebar.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.sidebar",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.sidebar"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "chrome-sidebar",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "settingsSchema"
+        ]
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "contains": {
+              "const": "settings.local"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "capabilities": {
+            "not": {
+              "contains": {
+                "const": "settings.local"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

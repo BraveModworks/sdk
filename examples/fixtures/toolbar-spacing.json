@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertToolbarStock"
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertToolbar",
+      "policy": {
+        "schemaVersion": 1,
+        "buttonGapPx": 2,
+        "horizontalPaddingPx": 6
+      }
+    },
+    {
+      "op": "assertLayout",
+      "layout": {
+        "tabHeightPx": 40,
+        "tabGapPx": 4
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertToolbarStock"
+    }
+  ]
+}

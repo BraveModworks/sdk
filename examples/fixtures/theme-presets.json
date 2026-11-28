@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertTheme",
+      "policy": {
+        "schemaVersion": 1,
+        "surface": "#12131A",
+        "foreground": "#F1F0F7",
+        "accent": "#9B7BFF",
+        "accentForeground": "#12131A"
+      }
+    },
+    {
+      "op": "setForm",
+      "key": "palette",
+      "value": "Paper"
+    },
+    {
+      "op": "assertTheme",
+      "policy": {
+        "schemaVersion": 1,
+        "surface": "#F3F0E9",
+        "foreground": "#302C25",
+        "accent": "#99602C",
+        "accentForeground": "#FFFFFF"
+      }
+    },
+    {
+      "op": "assertThemeStock",
+      "private": true,
+      "accessibilityOverride": false
+    },
+    {
+      "op": "assertThemeStock",
+      "private": false,
+      "accessibilityOverride": true
+    },
+    {
+      "op": "setForm",
+      "key": "palette",
+      "value": "Nord"
+    },
+    {
+      "op": "assertTheme",
+      "policy": {
+        "schemaVersion": 1,
+        "surface": "#2E3440",
+        "foreground": "#ECEFF4",
+        "accent": "#88C0D0",
+        "accentForeground": "#2E3440"
+      }
+    },
+    {
+      "op": "resetForm",
+      "key": "palette"
+    },
+    {
+      "op": "assertTheme",
+      "policy": {
+        "schemaVersion": 1,
+        "surface": "#12131A",
+        "foreground": "#F1F0F7",
+        "accent": "#9B7BFF",
+        "accentForeground": "#12131A"
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertThemeStock",
+      "private": false,
+      "accessibilityOverride": false
+    }
+  ]
+}

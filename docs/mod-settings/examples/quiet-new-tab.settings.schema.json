@@ -1,0 +1,54 @@
+{
+  "$schema": "urn:bravemodworks:mod-settings:v1",
+  "groups": [
+    {
+      "label": "Clock",
+      "fields": [
+        { "key": "showClock", "type": "boolean", "label": "Show clock", "default": true },
+        { "key": "clockFmt", "type": "choice", "label": "Clock format", "options": ["24-hour", "12-hour"], "showIf": "showClock", "default": "24-hour" },
+        { "key": "clockSize", "type": "range", "label": "Clock size", "min": 32, "max": 120, "step": 4, "unit": "px", "showIf": "showClock", "default": 72 }
+      ]
+    },
+    {
+      "label": "Look",
+      "fields": [
+        {
+          "key": "accent", "type": "color", "label": "Accent color",
+          "hint": "Used for the clock and the search box focus ring.",
+          "allowTheme": true,
+          "presets": [
+            { "label": "Brave Orange", "value": "#FF5A00" },
+            { "label": "Sky", "value": "#4C9AFF" },
+            { "label": "Mint", "value": "#3DBE8B" },
+            { "label": "Violet", "value": "#9B7BFF" },
+            { "label": "Off-White", "value": "#F7F8FA" }
+          ],
+          "default": "#FF5A00"
+        },
+        { "key": "wallpaper", "type": "image", "label": "Background image", "maxMb": 8, "default": null },
+        { "key": "font", "type": "select", "label": "Font", "hint": "From the fonts installed on this PC.", "source": "fonts", "default": "Inter" }
+      ]
+    },
+    {
+      "label": "Content",
+      "fields": [
+        { "key": "greeting", "type": "text", "label": "Greeting", "hint": "Shown above the clock. Leave it empty to hide it.", "placeholder": "Good morning", "max": 32, "default": "" },
+        { "key": "showOn", "type": "multi", "label": "Use this page for", "options": ["New tabs", "New windows", "Private windows"], "minPick": 1, "default": ["New tabs", "New windows"] },
+        { "key": "links", "type": "list", "item": "site", "label": "Quick links", "hint": "Shown as tiles under the search box.", "placeholder": "docs.example.com", "maxItems": 12, "default": ["docs.example.com", "mail.example.com", "calendar.example.com"] },
+        { "key": "perRow", "type": "number", "label": "Tiles per row", "min": 2, "max": 8, "step": 1, "default": 4 }
+      ]
+    },
+    {
+      "label": "Keyboard",
+      "fields": [
+        { "key": "focusKey", "type": "shortcut", "label": "Focus the search box", "hint": "Works on this page only. Brave’s own shortcuts are blocked.", "default": ["Alt", "S"] }
+      ]
+    },
+    {
+      "label": "Advanced",
+      "fields": [
+        { "key": "css", "type": "textarea", "code": "css", "label": "Custom CSS", "hint": "Applies to this page only. Remote URLs, @import and scripts are rejected.", "placeholder": ".clock { letter-spacing: -0.02em; }", "max": 2000, "default": "" }
+      ]
+    }
+  ]
+}

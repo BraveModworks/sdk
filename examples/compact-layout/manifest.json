@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.compact-layout",
+  "name": "Compact Layout",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": { "kind": "declarative", "path": "layout.json" },
+  "capabilities": ["ui.layout.tabs", "settings.local"],
+  "slots": [{ "id": "tab-strip", "mode": "exclusive" }],
+  "settingsSchema": "settings.schema.json",
+  "license": "MIT"
+}

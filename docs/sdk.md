@@ -1,0 +1,94 @@
+# Mod SDK: implemented author alpha and proposed extensions
+
+The [declarative SDK v0.1](declarative-sdk.md) provides an offline validator,
+synthetic mock host, fixture runner, starter generator and unsigned developer
+bundle tools for six fixed payload types. [Grouped settings](mod-settings/README.md)
+are available in all six templates for preview authoring. The broader guest API
+below remains a proposal; these offline tools do not authorize installation or
+native activation.
+
+The [synthetic capability broker](capability-broker.md) exercises granted
+layout and settings operations, scoped events, revocation and bounded
+declarative evaluation without a native browser or executable guest.
+
+## Design principles
+
+Stable typed capabilities, semantic events and layout intents. No browser memory addresses, native pointers, arbitrary IPC, raw browser internals or identity persistence across sessions. The broker checks all requests against grants, handle scope, current model state, limits and compatibility.
+
+## Current declarative package
+
+    manifest.json
+    layout.json          # one fixed payload: layout, toolbar, theme, commands, sidebar or file-chooser
+    settings.schema.json # optional; version 1 (tabs only) or version 2 (all templates)
+    LICENSE              # optional to validator; include license for distribution
+    README.md            # optional
+
+Assets, subdirectories and executable guests are not accepted in the current
+package format. The following tab-layout manifest illustrates the contract:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "org.example.compact-layout",
+  "name": "Compact Layout",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": { "kind": "declarative", "path": "layout.json" },
+  "capabilities": ["ui.layout.tabs", "settings.local"],
+  "slots": [{ "id": "tab-strip", "mode": "exclusive" }],
+  "settingsSchema": "settings.schema.json",
+  "license": "SPDX-identifier"
+}
+```
+
+Strict schema: canonical ID, semver, bounded UTF-8 strings and files; reject unknown mandatory fields, duplicate IDs, absolute/escaping paths, links, dynamic dependencies and undeclared entries. Package signature belongs to verified distribution metadata, not a self-asserted manifest. Package configuration is local and namespaced per mod.
+
+## API surface (offline experiments and proposals)
+
+| Capability | Offline or proposed operation | Restrictions |
+| --- | --- | --- |
+| ui.layout.tabs | claim tab-strip slot, request bounded height/spacing | No raw drawing or security UI overlays; validated sizes, native fallback |
+| ui.layout.toolbar | offline host-owned toolbar spacing and padding policy (see declarative SDK) | No guest session, visibility, protected-control changes or native activation |
+| ui.theme | offline opaque chrome palette or author-defined palette presets bound to a choice setting, with contrast validation | Non-security region only; stock for forced colors, high contrast and private windows |
+| ui.events | subscribe to approved layout/selection events | Opaque IDs; no page content, URL, title or history |
+| tabs.group | request group/reorder/select action | Explicit grant; eligible handles and validated user interaction; native model owns state |
+| settings.local | scalar v1 (tabs) or grouped v2 (all six templates) preview preferences | Per-mod namespace; typed theme-preset binding in the mock only; no arbitrary filesystem or native policy authority |
+| ui.command | offline allowlisted toolbar and chrome context-menu buttons; synthetic scoped typed intents | Host labels/icons and trusted gestures; no arbitrary execution or page data |
+| ui.sidebar | offline bounded literal-content sidebar with approved action buttons | Explicit open, free host slot, private-window refusal and no webviews or inputs |
+
+The five host-owned policies have distinct fixed payloads and exclusive slots.
+They accept optional grouped v2 preview settings with `settings.local`, including [localized presentation text](mod-settings/README.md#localize-a-mods-settings); the
+policy inspection commands expose the validated schema and defaults without
+applying them to native behavior. See the [file chooser policy](file-chooser-capability.md)
+and [declarative SDK](declarative-sdk.md). None grants direct file or clipboard
+access, guest execution or native activation authority.
+
+First-party stack integration may need a few privileged internal operations before they can be safely exposed. Do not promise API parity until their contracts pass security and compatibility review. Tab close, navigation, sensitive fields, background network, file access and raw Win32/native calls are excluded from the initial SDK.
+
+## Events and action contract
+
+Versioned messages with request ID, mod/session identity, capability, opaque handle, bounded payload and state revision. Event subscriptions are explicit, scoped and revocable. Candidate events: window layout changed, active tab/group changed, group membership changed, user gesture intent, theme changed and mod lifecycle. Event payloads are data-minimized; stale handles/actions yield typed errors. No direct synchronous native calls from a guest. Actions are async with bounded deadlines, queue budgets and backpressure; no polling loops.
+
+Standard error codes: PERMISSION_DENIED, UNSUPPORTED_BUILD, INVALID_HANDLE, STALE_STATE, CONFLICT, INVALID_ARGUMENT, RATE_LIMITED, MOD_DISABLED, INTERNAL. No raw memory addresses, URLs or sensitive diagnostics.
+
+## Author workflow (offline implemented; native dev proposed)
+
+    bms init tab-strip my-mod https://github.com/owner/my-mod "My mod" MIT
+    bms lint my-mod
+    bms test --host mock my-mod
+    bms pack my-mod my-mod.bmsdev
+    bms verify my-mod.bmsdev
+
+See the [offline author walkthrough](declarative-sdk.md) for implemented lint,
+mock testing, packing and structural verification commands. Init now creates
+validated local starter projects. Substitute the current URL of your public
+GitHub repository. No GitHub CLI or account authentication is required.
+See the offline author walkthrough for the system HTTPS client requirement.
+The SDK generates the internal package ID from the immutable GitHub repository
+ID. Existing package IDs remain supported. Native dev mode remains a proposal. Unsigned developer bundles never authorize installation.
+The mock replays synthetic lifecycle/settings fixtures without browser data.
+The proposed native `dev` command is not implemented.
+
+## Version policy
+
+SDK semver independent of host and adapter; explicit capability availability and compatible version ranges. New optional capabilities can be added without changing existing contracts. Breaking API changes require major-version policy, migration notes and deprecation window. Unsupported SDK or capabilities disable installation/activation with a clear reason. Adapter compatibility is tied to actual browser identity, not SDK version.

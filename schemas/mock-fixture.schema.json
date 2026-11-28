@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS mock fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "steps"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["op", "key", "value"],
+            "properties": {
+              "op": { "const": "setForm" },
+              "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,39}$" },
+              "value": {}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["op", "key"],
+            "properties": {
+              "op": { "const": "resetForm" },
+              "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,39}$" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "enable"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "disable"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "key",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "const": "set"
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z](?:[a-z0-9]|-(?=[a-z0-9])){0,47}$",
+                "maxLength": 48
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -10000,
+                    "maximum": 10000
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "key",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSetting"
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z](?:[a-z0-9]|-(?=[a-z0-9])){0,47}$",
+                "maxLength": 48
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -10000,
+                    "maximum": 10000
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "layout"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertLayout"
+              },
+              "layout": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tabHeightPx",
+                  "tabGapPx"
+                ],
+                "properties": {
+                  "tabHeightPx": {
+                    "type": "integer",
+                    "minimum": 28,
+                    "maximum": 48
+                  },
+                  "tabGapPx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "enabled"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertFileChooser"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertToolbar"
+              },
+              "policy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "schemaVersion",
+                  "buttonGapPx",
+                  "horizontalPaddingPx"
+                ],
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "buttonGapPx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8
+                  },
+                  "horizontalPaddingPx": {
+                    "type": "integer",
+                    "minimum": 4,
+                    "maximum": 16
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertToolbarStock"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertTheme"
+              },
+              "policy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "schemaVersion",
+                  "surface",
+                  "foreground",
+                  "accent",
+                  "accentForeground"
+                ],
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "surface": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "accent": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "accentForeground": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "private",
+              "accessibilityOverride"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertThemeStock"
+              },
+              "private": {
+                "type": "boolean"
+              },
+              "accessibilityOverride": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertCommands"
+              },
+              "policy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "schemaVersion",
+                  "buttons"
+                ],
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "buttons": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "action",
+                        "placement"
+                      ],
+                      "properties": {
+                        "action": {
+                          "enum": [
+                            "zoomIn",
+                            "zoomOut",
+                            "resetZoom",
+                            "toggleBookmarkBar",
+                            "openFind"
+                          ]
+                        },
+                        "placement": {
+                          "enum": [
+                            "toolbar",
+                            "chromeContextMenu"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertCommandsStock"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "openSidebar"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "closeSidebar"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSidebar"
+              },
+              "policy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "schemaVersion",
+                  "side",
+                  "widthPx",
+                  "blocks"
+                ],
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "side": {
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  },
+                  "widthPx": {
+                    "type": "integer",
+                    "minimum": 220,
+                    "maximum": 480
+                  },
+                  "blocks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "text"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "heading"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "pattern": "^[^<>\\x00-\\x1f\\x7f]+$"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "text"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "text"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 256,
+                              "pattern": "^[^<>\\x00-\\x1f\\x7f]+$"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "action"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "action"
+                            },
+                            "action": {
+                              "enum": [
+                                "zoomIn",
+                                "zoomOut",
+                                "resetZoom",
+                                "toggleBookmarkBar",
+                                "openFind"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "private"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSidebarStock"
+              },
+              "private": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertLayout",
+      "layout": {
+        "tabHeightPx": 40,
+        "tabGapPx": 4
+      }
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertLayout",
+      "layout": {
+        "tabHeightPx": 32,
+        "tabGapPx": 2
+      }
+    },
+    {
+      "op": "assertSetting",
+      "key": "gap",
+      "value": 2
+    },
+    {
+      "op": "set",
+      "key": "gap",
+      "value": 6
+    },
+    {
+      "op": "assertSetting",
+      "key": "gap",
+      "value": 6
+    },
+    {
+      "op": "assertSetting",
+      "key": "compact",
+      "value": true
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertLayout",
+      "layout": {
+        "tabHeightPx": 40,
+        "tabGapPx": 4
+      }
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertSetting",
+      "key": "gap",
+      "value": 2
+    },
+    {
+      "op": "disable"
+    }
+  ]
+}

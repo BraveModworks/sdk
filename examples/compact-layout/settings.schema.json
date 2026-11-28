@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "fields": [
+    {
+      "type": "boolean",
+      "id": "compact",
+      "default": true
+    },
+    {
+      "type": "integer",
+      "id": "gap",
+      "min": 0,
+      "max": 8,
+      "default": 2
+    }
+  ]
+}

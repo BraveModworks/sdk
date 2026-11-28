@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Offline static test catalog v1",
+  "description": "Synthetic reviewed test catalog only. The trusted validator also binds all identities, digests, capabilities, document inventories, order, TUF metadata and revision; schema validity alone never establishes review or activation authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "revision",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "offline-test-catalog"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "repository",
+        "repositoryId",
+        "publisherId",
+        "commit",
+        "releaseId",
+        "assetId",
+        "packageSha256",
+        "listingSha256",
+        "previewSha256",
+        "approvedCapabilities",
+        "licenseReviewed",
+        "sourceReviewed",
+        "decision"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "enum": [
+            "synthetic-catalog-review",
+            "synthetic-host-chooser-review"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "maxLength": 141,
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+        },
+        "repositoryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "publisherId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$",
+          "not": {
+            "const": "0000000000000000000000000000000000000000"
+          }
+        },
+        "releaseId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "assetId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "packageSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "listingSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "previewSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "approvedCapabilities": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "settings.local",
+                  "ui.layout.tabs"
+                ]
+              },
+              "contains": {
+                "const": "ui.layout.tabs"
+              }
+            },
+            {
+              "const": [
+                "ui.file-chooser"
+              ]
+            }
+          ]
+        },
+        "licenseReviewed": {
+          "const": true
+        },
+        "sourceReviewed": {
+          "const": true
+        },
+        "decision": {
+          "const": "accept-test-only"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "synthetic-host-chooser-review"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approvedCapabilities": {
+                "const": [
+                  "ui.file-chooser"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "approvedCapabilities": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "settings.local",
+                    "ui.layout.tabs"
+                  ]
+                },
+                "contains": {
+                  "const": "ui.layout.tabs"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preview",
+        "review",
+        "packageTarget",
+        "verifiedBraveBuilds",
+        "activationAuthorized"
+      ],
+      "properties": {
+        "preview": {
+          "allOf": [
+            {
+              "$ref": "mod-preview-metadata.schema.json"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "listing": {
+                  "allOf": [
+                    {
+                      "$ref": "mod-listing.schema.json"
+                    },
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "icon"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "homepage"
+                            ]
+                          }
+                        ]
+                      },
+                      "properties": {
+                        "screenshots": {
+                          "maxItems": 0
+                        }
+                      }
+                    }
+                  ]
+                },
+                "files": {
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "bytes": {
+                        "maximum": 65536
+                      },
+                      "path": {
+                        "pattern": "^(?:README\\.md|CHANGELOG\\.md|docs/(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*[A-Za-z0-9][A-Za-z0-9_-]*\\.md)$"
+                      }
+                    }
+                  }
+                },
+                "manifest": {
+                  "$ref": "manifest.schema.json"
+                }
+              },
+              "oneOf": [
+                {
+                  "properties": {
+                    "manifest": {
+                      "$ref": "manifest.schema.json",
+                      "properties": {
+                        "entry": {
+                          "properties": {
+                            "path": {
+                              "const": "layout.json"
+                            }
+                          }
+                        },
+                        "capabilities": {
+                          "maxItems": 2,
+                          "items": {
+                            "enum": [
+                              "ui.layout.tabs",
+                              "settings.local"
+                            ]
+                          },
+                          "contains": {
+                            "const": "ui.layout.tabs"
+                          }
+                        },
+                        "slots": {
+                          "items": {
+                            "properties": {
+                              "id": {
+                                "const": "tab-strip"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "artifact": {
+                      "properties": {
+                        "format": {
+                          "const": "BMSDEV01"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "manifest": {
+                      "properties": {
+                        "entry": {
+                          "properties": {
+                            "path": {
+                              "const": "file-chooser.json"
+                            }
+                          }
+                        },
+                        "capabilities": {
+                          "const": [
+                            "ui.file-chooser"
+                          ]
+                        },
+                        "slots": {
+                          "const": [
+                            {
+                              "id": "file-chooser",
+                              "mode": "exclusive"
+                            }
+                          ]
+                        }
+                      },
+                      "not": {
+                        "required": [
+                          "settingsSchema"
+                        ]
+                      }
+                    },
+                    "artifact": {
+                      "properties": {
+                        "format": {
+                          "const": "BMSDEV02"
+                        }
+                      }
+                    },
+                    "listing": {
+                      "properties": {
+                        "compatibility": {
+                          "properties": {
+                            "testedBraveBuilds": {
+                              "maxItems": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "review": {
+          "$ref": "#/$defs/review"
+        },
+        "packageTarget": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^mods/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){2,}/(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})\\.bms$"
+        },
+        "verifiedBraveBuilds": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "activationAuthorized": {
+          "const": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "preview": {
+                "properties": {
+                  "artifact": {
+                    "properties": {
+                      "format": {
+                        "const": "BMSDEV02"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "kind": {
+                    "const": "synthetic-host-chooser-review"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "kind": {
+                    "const": "synthetic-catalog-review"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

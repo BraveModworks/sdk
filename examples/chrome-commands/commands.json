@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "buttons": [
+    {
+      "action": "zoomIn",
+      "placement": "toolbar"
+    },
+    {
+      "action": "zoomOut",
+      "placement": "toolbar"
+    },
+    {
+      "action": "resetZoom",
+      "placement": "chromeContextMenu"
+    },
+    {
+      "action": "openFind",
+      "placement": "chromeContextMenu"
+    }
+  ]
+}

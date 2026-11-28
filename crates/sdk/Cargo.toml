@@ -1,0 +1,17 @@
+[package]
+name = "bms-sdk"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+regex = "=1.13.1"
+semver = "=1.0.28"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"
+
+[[bin]]
+name = "bms"
+path = "src/main.rs"

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS declarative layout v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tabHeightPx",
+    "tabGapPx"
+  ],
+  "properties": {
+    "tabHeightPx": {
+      "type": "integer",
+      "minimum": 28,
+      "maximum": 48
+    },
+    "tabGapPx": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    }
+  }
+}

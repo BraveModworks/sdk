@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    },
+    {
+      "op": "openSidebar"
+    },
+    {
+      "op": "assertSidebar",
+      "policy": {
+        "schemaVersion": 1,
+        "side": "right",
+        "widthPx": 320,
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Reading tools"
+          },
+          {
+            "type": "text",
+            "text": "Adjust page zoom or search the current page."
+          },
+          {
+            "type": "action",
+            "action": "zoomIn"
+          },
+          {
+            "type": "action",
+            "action": "zoomOut"
+          },
+          {
+            "type": "action",
+            "action": "resetZoom"
+          },
+          {
+            "type": "action",
+            "action": "openFind"
+          }
+        ]
+      }
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": true
+    },
+    {
+      "op": "closeSidebar"
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    },
+    {
+      "op": "openSidebar"
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    }
+  ]
+}

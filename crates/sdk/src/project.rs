@@ -1,0 +1,194 @@
+//! Local author project creation. No installer, browser access, or signing.
+use super::{
+    invalid, is_link, load_directory, validate_entry, PayloadKind, SdkError, ValidatedMod, MAX_JSON,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{
+    fs::{self, OpenOptions},
+    io::Write,
+    path::{Component, Path},
+    str::FromStr,
+};
+
+/// Fixed SDK-supported entry kinds. A blank project cannot be packed until it
+/// has a validated capability and fixed payload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ProjectKind {
+    TabStrip,
+    Toolbar,
+    Theme,
+    Commands,
+    Sidebar,
+    FileChooser,
+}
+
+impl ProjectKind {
+    pub const ALL: [Self; 6] = [
+        Self::TabStrip,
+        Self::Toolbar,
+        Self::Theme,
+        Self::Commands,
+        Self::Sidebar,
+        Self::FileChooser,
+    ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::TabStrip => "tab-strip",
+            Self::Toolbar => "toolbar",
+            Self::Theme => "theme",
+            Self::Commands => "commands",
+            Self::Sidebar => "sidebar",
+            Self::FileChooser => "file-chooser",
+        }
+    }
+
+    const fn entry(self) -> PayloadKind {
+        match self {
+            Self::TabStrip => PayloadKind::Tabs,
+            Self::Toolbar => PayloadKind::Toolbar,
+            Self::Theme => PayloadKind::Theme,
+            Self::Commands => PayloadKind::Commands,
+            Self::Sidebar => PayloadKind::Sidebar,
+            Self::FileChooser => PayloadKind::FileChooser,
+        }
+    }
+
+    fn payload(self) -> Value {
+        match self {
+            Self::TabStrip => json!({"tabHeightPx": 40, "tabGapPx": 4}),
+            Self::Toolbar => json!({
+                "schemaVersion": 1, "buttonGapPx": 4, "horizontalPaddingPx": 8
+            }),
+            Self::Theme => json!({
+                "schemaVersion": 1,
+                "surface": "#20242A", "foreground": "#FFFFFF",
+                "accent": "#FFD166", "accentForeground": "#20242A"
+            }),
+            Self::Commands => json!({
+                "schemaVersion": 1,
+                "buttons": [{"action": "zoomIn", "placement": "toolbar"}]
+            }),
+            Self::Sidebar => json!({
+                "schemaVersion": 1, "side": "right", "widthPx": 320,
+                "blocks": [{"type": "heading", "text": "Your panel"}]
+            }),
+            Self::FileChooser => json!({
+                "schemaVersion": 1,
+                "showRecentDownloads": true,
+                "offerClipboardImages": false, "offerCopiedFiles": false,
+                "maxRecentSuggestions": 8
+            }),
+        }
+    }
+}
+
+impl FromStr for ProjectKind {
+    type Err = SdkError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .into_iter()
+            .find(|kind| kind.as_str() == value)
+            .ok_or_else(|| invalid("unsupported author project template"))
+    }
+}
+
+/// Author-supplied identity and license declaration, not a catalog approval.
+/// No path, arbitrary capability, executable source or signing key is accepted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectSpec {
+    pub kind: ProjectKind,
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub license: String,
+}
+
+fn json_bytes(value: &Value) -> Result<Vec<u8>, SdkError> {
+    let mut bytes =
+        serde_json::to_vec_pretty(value).map_err(|_| invalid("cannot serialize starter JSON"))?;
+    bytes.push(b'\n');
+    Ok(bytes)
+}
+
+fn starter(spec: &ProjectSpec) -> Result<(Vec<u8>, Vec<u8>), SdkError> {
+    // Bound the serialization input; the existing manifest validator applies
+    // the authoritative, narrower per-field and cross-file rules.
+    if [&spec.id, &spec.name, &spec.version, &spec.license]
+        .iter()
+        .any(|field| field.len() > MAX_JSON)
+    {
+        return Err(invalid("author project metadata exceeds size bound"));
+    }
+    let entry = spec.kind.entry();
+    let (capability, slot) = entry
+        .host_capability()
+        .unwrap_or(("ui.layout.tabs", "tab-strip"));
+    let manifest = json_bytes(&json!({
+        "schemaVersion": 1,
+        "id": &spec.id,
+        "name": &spec.name,
+        "version": &spec.version,
+        "sdk": ">=0.1.0 <0.2.0",
+        "entry": {"kind": "declarative", "path": entry.path()},
+        "capabilities": [capability],
+        "slots": [{"id": slot, "mode": "exclusive"}],
+        "license": &spec.license
+    }))?;
+    let payload = json_bytes(&spec.kind.payload())?;
+    validate_entry(&manifest, &payload, None, entry)?;
+    Ok((manifest, payload))
+}
+
+fn validate_destination(root: &Path) -> Result<(), SdkError> {
+    if !root.is_absolute()
+        || root.file_name().is_none()
+        || root
+            .components()
+            .any(|part| matches!(part, Component::ParentDir))
+    {
+        return Err(invalid("expected an absolute new project directory"));
+    }
+    let parent = root
+        .parent()
+        .ok_or_else(|| invalid("missing project parent"))?;
+    for ancestor in parent.ancestors() {
+        let metadata =
+            fs::symlink_metadata(ancestor).map_err(|_| invalid("cannot inspect project parent"))?;
+        if !metadata.is_dir() || is_link(&metadata) {
+            return Err(invalid("project parent must be a regular directory"));
+        }
+    }
+    Ok(())
+}
+
+fn write_new(path: &Path, bytes: &[u8]) -> Result<(), SdkError> {
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|_| invalid("cannot create starter file; existing files are not overwritten"))?;
+    file.write_all(bytes)
+        .and_then(|_| file.sync_all())
+        .map_err(|_| invalid("cannot finish starter file; incomplete project must not be used"))
+}
+
+/// Create a new, explicitly chosen local author directory. Validate the whole
+/// starter before creating anything. Never overwrite or recursively remove
+/// existing data. On I/O failure leave the partial directory for inspection;
+/// the manifest is written last. This is local author tooling, not a hostile
+/// concurrent filesystem boundary. The trusted host chooses the destination.
+pub fn create_project(root: &Path, spec: &ProjectSpec) -> Result<ValidatedMod, SdkError> {
+    let (manifest, payload) = starter(spec)?;
+    validate_destination(root)?;
+    fs::create_dir(root).map_err(|_| {
+        invalid("cannot create new project directory; existing directories are not overwritten")
+    })?;
+    write_new(&root.join(spec.kind.entry().path()), &payload)?;
+    write_new(&root.join("manifest.json"), &manifest)?;
+    load_directory(root)
+}

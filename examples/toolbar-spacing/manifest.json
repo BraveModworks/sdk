@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.toolbar-spacing",
+  "name": "Toolbar spacing example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "toolbar.json"
+  },
+  "capabilities": [
+    "ui.layout.toolbar"
+  ],
+  "slots": [
+    {
+      "id": "toolbar",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT"
+}

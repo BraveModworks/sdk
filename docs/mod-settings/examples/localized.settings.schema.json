@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    {
+      "label": "Appearance",
+      "fields": [
+        {
+          "key": "theme",
+          "type": "choice",
+          "label": "Theme",
+          "hint": "Choose a theme",
+          "options": [
+            "light",
+            "dark"
+          ],
+          "default": "light"
+        }
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "en-US",
+      "fields": [
+        {
+          "key": "theme",
+          "optionLabels": [
+            "Light",
+            "Dark"
+          ]
+        }
+      ]
+    },
+    {
+      "locale": "pt-PT",
+      "groupLabels": [
+        "Aparência"
+      ],
+      "fields": [
+        {
+          "key": "theme",
+          "label": "Tema",
+          "hint": "Escolha um tema",
+          "optionLabels": [
+            "Claro",
+            "Escuro"
+          ]
+        }
+      ]
+    },
+    {
+      "locale": "es",
+      "groupLabels": [
+        "Apariencia"
+      ],
+      "fields": [
+        {
+          "key": "theme",
+          "label": "Tema",
+          "hint": "Elige un tema",
+          "optionLabels": [
+            "Claro",
+            "Oscuro"
+          ]
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "groupLabels": [
+        "Darstellung"
+      ],
+      "fields": [
+        {
+          "key": "theme",
+          "label": "Design",
+          "hint": "Wähle ein Design",
+          "optionLabels": [
+            "Hell",
+            "Dunkel"
+          ]
+        }
+      ]
+    }
+  ]
+}

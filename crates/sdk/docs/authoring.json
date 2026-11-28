@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "review": {
+    "en": "Refresh the offline author contract for SDK 0.1.0. All six templates support grouped version 2 preview settings; the five host policy inspectors expose validated schema and defaults without changing native behavior. Grouped v2 settings support optional localized presentation text for en-US, pt-PT, es and de without changing canonical values or permissions. Theme policy version 2 binds complete validated palettes to an unconditional choice or select setting in the mock and local preview manager; no native policy authority is granted. The command coordinator remains synthetic. Repository-based initialization resolves public GitHub metadata; existing legacy IDs remain supported. No production activation or public installer is implied.",
+    "pt": "Atualiza o contrato de autoria offline para o SDK 0.1.0. Os seis modelos suportam definições agrupadas de versão 2 em pré-visualização; os cinco comandos de inspeção de políticas expõem o esquema validado e os valores predefinidos sem alterar o comportamento nativo. As definições agrupadas de versão 2 suportam texto de apresentação localizado opcional em en-US, pt-PT, es e de, sem alterar valores canónicos nem permissões. A política de temas de versão 2 associa paletas completas e validadas a uma definição incondicional choice ou select no simulador e no gestor de pré-visualização local; não concede permissão para alterar a política nativa. O coordenador de comandos continua a ser simulado. A inicialização por repositório consulta metadados públicos do GitHub; os IDs anteriores continuam a ser suportados. Não implica ativação em produção nem instalador público."
+  },
+  "commands": [
+    {
+      "syntax": "bms init <template> <new-directory> <repository-url|legacy-id> <name> <license>",
+      "en": "Create a validated starter project using the immutable ID of a public GitHub repository (system curl; no sign-in), or a legacy ID for offline creation.",
+      "pt": "Cria um projeto inicial validado com o ID imutável de um repositório público do GitHub (curl do sistema; sem autenticação) ou com um ID anterior para criação offline."
+    },
+    {
+      "syntax": "bms lint <directory>",
+      "en": "Validate the complete strict package directory.",
+      "pt": "Valida toda a pasta estrita do pacote."
+    },
+    {
+      "syntax": "bms settings-lint <schema.json>",
+      "en": "Validate a grouped settings authoring schema, including declared localization catalogs for version 2.",
+      "pt": "Valida um esquema de autoria de definições agrupadas, incluindo os catálogos de traduções declarados para a versão 2."
+    },
+    {
+      "syntax": "bms test --host mock <directory> [directory ...]",
+      "en": "Exercise the synthetic lifecycle and exclusive-slot conflicts.",
+      "pt": "Testa o ciclo de vida simulado e conflitos de espaços exclusivos."
+    },
+    {
+      "syntax": "bms test --host mock <directory> --scenario <fixture.json>",
+      "en": "Replay ordered assertions and check stock restoration.",
+      "pt": "Executa verificações ordenadas e confirma a reposição do estado original."
+    },
+    {
+      "syntax": "bms pack <directory> <new-output.bmsdev>",
+      "en": "Write a deterministic unsigned developer bundle.",
+      "pt": "Escreve um pacote de desenvolvimento determinístico não assinado."
+    },
+    {
+      "syntax": "bms verify <bundle.bmsdev>",
+      "en": "Validate bundle framing, checksum and semantics.",
+      "pt": "Valida o formato, a soma de verificação e a semântica do pacote."
+    },
+    {
+      "syntax": "bms inspect <bundle.bmsdev>",
+      "en": "Report identity, version, digest and trust flags as JSON.",
+      "pt": "Apresenta identidade, versão, hash e indicadores de confiança em JSON."
+    },
+    {
+      "syntax": "bms chooser-policy <bundle.bmsdev>",
+      "en": "Inspect the validated file chooser policy without activation.",
+      "pt": "Inspeciona a política validada de seletor de ficheiros sem ativação."
+    },
+    {
+      "syntax": "bms toolbar-policy <bundle.bmsdev>",
+      "en": "Inspect the validated toolbar policy without activation.",
+      "pt": "Inspeciona a política validada de barra de ferramentas sem ativação."
+    },
+    {
+      "syntax": "bms theme-policy <bundle.bmsdev>",
+      "en": "Inspect the validated static or version 2 preset theme policy without activation.",
+      "pt": "Inspeciona a política validada de tema estático ou de predefinições de versão 2 sem ativação."
+    },
+    {
+      "syntax": "bms commands-policy <bundle.bmsdev>",
+      "en": "Inspect the validated command policy without activation.",
+      "pt": "Inspeciona a política validada de comandos sem ativação."
+    },
+    {
+      "syntax": "bms sidebar-policy <bundle.bmsdev>",
+      "en": "Inspect the validated sidebar policy without activation.",
+      "pt": "Inspeciona a política validada de painel lateral sem ativação."
+    }
+  ],
+  "templates": [
+    {
+      "template": "tab-strip",
+      "folder": "compact-layout",
+      "slug": "tabs",
+      "payload": "layout",
+      "capability": "ui.layout.tabs"
+    },
+    {
+      "template": "toolbar",
+      "folder": "toolbar-spacing",
+      "slug": "toolbar",
+      "payload": "toolbar",
+      "capability": "ui.layout.toolbar"
+    },
+    {
+      "template": "theme",
+      "folder": "chrome-theme",
+      "slug": "theme",
+      "payload": "theme",
+      "capability": "ui.theme"
+    },
+    {
+      "template": "commands",
+      "folder": "chrome-commands",
+      "slug": "commands",
+      "payload": "commands",
+      "capability": "ui.command"
+    },
+    {
+      "template": "sidebar",
+      "folder": "reading-sidebar",
+      "slug": "sidebar",
+      "payload": "sidebar",
+      "capability": "ui.sidebar"
+    },
+    {
+      "template": "file-chooser",
+      "folder": "file-chooser",
+      "slug": "file-chooser",
+      "payload": "file-chooser",
+      "capability": "ui.file-chooser"
+    }
+  ],
+  "schemas": [
+    "manifest",
+    "layout",
+    "settings",
+    "mock-fixture",
+    "toolbar",
+    "theme",
+    "commands",
+    "sidebar",
+    "file-chooser",
+    "mod-listing",
+    "mod-preview-metadata"
+  ]
+}

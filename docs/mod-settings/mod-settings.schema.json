@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bravemodworks:mod-settings:v1",
+  "title": "BraveModworks mod settings, version 1",
+  "description": "Validates a mod's settings.schema.json. This covers the shape only: the cross-field rules in README.md (unique keys, showIf targets, defaults inside their limits) are checked by the engine.",
+  "type": "object",
+  "required": ["groups"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "groups": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/group" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "hint": { "type": "string", "maxLength": 240 },
+    "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,39}$" },
+    "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "options": { "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true },
+
+    "group": {
+      "type": "object",
+      "required": ["label", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "fields": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/field" } }
+      }
+    },
+
+    "field": {
+      "type": "object",
+      "required": ["key", "type", "label", "default"],
+      "properties": {
+        "type": { "enum": ["boolean", "range", "number", "select", "choice", "multi", "text", "textarea", "color", "shortcut", "list", "image"] }
+      },
+      "allOf": [
+        { "if": { "required": ["type"], "properties": { "type": { "const": "boolean" } } }, "then": { "$ref": "#/$defs/boolean" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "range" } } }, "then": { "$ref": "#/$defs/range" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "number" } } }, "then": { "$ref": "#/$defs/number" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "select" } } }, "then": { "$ref": "#/$defs/select" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "choice" } } }, "then": { "$ref": "#/$defs/choice" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "multi" } } }, "then": { "$ref": "#/$defs/multi" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "text" } } }, "then": { "$ref": "#/$defs/textField" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "textarea" } } }, "then": { "$ref": "#/$defs/textarea" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "color" } } }, "then": { "$ref": "#/$defs/color" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "shortcut" } } }, "then": { "$ref": "#/$defs/shortcut" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "list" } } }, "then": { "$ref": "#/$defs/list" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "image" } } }, "then": { "$ref": "#/$defs/image" } }
+      ]
+    },
+
+    "common": {
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "type": true,
+        "label": { "$ref": "#/$defs/text" },
+        "hint": { "$ref": "#/$defs/hint" },
+        "showIf": { "$ref": "#/$defs/key" }
+      }
+    },
+
+    "boolean": {
+      "$ref": "#/$defs/common",
+      "properties": { "default": { "type": "boolean" } },
+      "unevaluatedProperties": false
+    },
+    "range": {
+      "$ref": "#/$defs/common",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string", "maxLength": 8 },
+        "default": { "type": "number" }
+      },
+      "unevaluatedProperties": false
+    },
+    "number": {
+      "$ref": "#/$defs/common",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "step": { "type": "integer", "minimum": 1 },
+        "unit": { "type": "string", "maxLength": 8 },
+        "default": { "type": "integer" }
+      },
+      "unevaluatedProperties": false
+    },
+    "select": {
+      "$ref": "#/$defs/common",
+      "oneOf": [{ "required": ["options"] }, { "required": ["source"] }],
+      "properties": {
+        "options": { "$ref": "#/$defs/options", "minItems": 1, "maxItems": 100 },
+        "source": { "const": "fonts" },
+        "default": { "$ref": "#/$defs/text" }
+      },
+      "unevaluatedProperties": false
+    },
+    "choice": {
+      "$ref": "#/$defs/common",
+      "required": ["options"],
+      "properties": {
+        "options": { "$ref": "#/$defs/options", "minItems": 2, "maxItems": 4 },
+        "default": { "$ref": "#/$defs/text" }
+      },
+      "unevaluatedProperties": false
+    },
+    "multi": {
+      "$ref": "#/$defs/common",
+      "required": ["options"],
+      "properties": {
+        "options": { "$ref": "#/$defs/options", "minItems": 1, "maxItems": 20 },
+        "minPick": { "type": "integer", "minimum": 0 },
+        "default": { "$ref": "#/$defs/options" }
+      },
+      "unevaluatedProperties": false
+    },
+    "textField": {
+      "$ref": "#/$defs/common",
+      "required": ["max"],
+      "properties": {
+        "max": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "placeholder": { "type": "string", "maxLength": 120 },
+        "pattern": { "type": "string", "maxLength": 200 },
+        "default": { "type": "string" }
+      },
+      "unevaluatedProperties": false
+    },
+    "textarea": {
+      "$ref": "#/$defs/common",
+      "required": ["max"],
+      "properties": {
+        "max": { "type": "integer", "minimum": 1, "maximum": 20000 },
+        "placeholder": { "type": "string", "maxLength": 240 },
+        "code": { "const": "css" },
+        "default": { "type": "string" }
+      },
+      "unevaluatedProperties": false
+    },
+    "color": {
+      "$ref": "#/$defs/common",
+      "properties": {
+        "presets": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/hex" },
+              {
+                "type": "object",
+                "required": ["label", "value"],
+                "additionalProperties": false,
+                "properties": { "label": { "$ref": "#/$defs/text" }, "value": { "$ref": "#/$defs/hex" } }
+              }
+            ]
+          }
+        },
+        "allowTheme": { "type": "boolean" },
+        "default": { "$ref": "#/$defs/hex" }
+      },
+      "unevaluatedProperties": false
+    },
+    "shortcut": {
+      "$ref": "#/$defs/common",
+      "properties": {
+        "default": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "array", "minItems": 2, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 12 } }
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "list": {
+      "$ref": "#/$defs/common",
+      "required": ["item", "maxItems"],
+      "properties": {
+        "item": { "enum": ["site", "text"] },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "placeholder": { "type": "string", "maxLength": 120 },
+        "default": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 253 } }
+      },
+      "unevaluatedProperties": false
+    },
+    "image": {
+      "$ref": "#/$defs/common",
+      "properties": {
+        "maxMb": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 },
+        "default": { "type": "null" }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

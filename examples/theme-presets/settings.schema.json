@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    {
+      "label": "Appearance",
+      "fields": [
+        {
+          "key": "palette",
+          "type": "select",
+          "label": "Theme",
+          "options": [
+            "Midnight",
+            "Paper",
+            "Nord"
+          ],
+          "default": "Midnight"
+        }
+      ]
+    }
+  ]
+}

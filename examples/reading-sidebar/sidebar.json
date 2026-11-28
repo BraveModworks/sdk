@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "side": "right",
+  "widthPx": 320,
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Reading tools"
+    },
+    {
+      "type": "text",
+      "text": "Adjust page zoom or search the current page."
+    },
+    {
+      "type": "action",
+      "action": "zoomIn"
+    },
+    {
+      "type": "action",
+      "action": "zoomOut"
+    },
+    {
+      "type": "action",
+      "action": "resetZoom"
+    },
+    {
+      "type": "action",
+      "action": "openFind"
+    }
+  ]
+}

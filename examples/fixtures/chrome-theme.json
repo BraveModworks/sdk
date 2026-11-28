@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertThemeStock",
+      "private": false,
+      "accessibilityOverride": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertTheme",
+      "policy": {
+        "schemaVersion": 1,
+        "surface": "#20242A",
+        "foreground": "#FFFFFF",
+        "accent": "#FFD166",
+        "accentForeground": "#20242A"
+      }
+    },
+    {
+      "op": "assertThemeStock",
+      "private": true,
+      "accessibilityOverride": false
+    },
+    {
+      "op": "assertThemeStock",
+      "private": false,
+      "accessibilityOverride": true
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertThemeStock",
+      "private": false,
+      "accessibilityOverride": false
+    }
+  ]
+}
