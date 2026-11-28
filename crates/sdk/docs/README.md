@@ -1,6 +1,6 @@
 # SDK author documentation contract
 
-The published author reference is derived from the reviewed SDK rather than a second handwritten command list. The existing required Rust checks run `author_contract_is_current` on every normal SDK test run. It compares the CLI's actual usage, every supported starter template, validated example manifests and fixture replay, the explicit public-file allowlist, and a stable fingerprint of the SDK source and contract inputs.
+The author reference is derived from the reviewed SDK. Normal SDK test runs include `author_contract_is_current`. It compares the CLI's actual usage, every supported starter template, validated example manifests and fixture replay, the explicit public-file allowlist, and a stable fingerprint of the SDK source and contract inputs.
 
 When a change affects any of those inputs:
 
@@ -14,4 +14,4 @@ Only the explicitly listed licensed schemas, example JSON and license notices ma
 Use Diátaxis for documentation structure and the Google developer documentation style guide for clear task-oriented prose. Version and compatibility statements must be based on tested, released contracts; native support must not be inferred from a mock.
 ## Publication
 
-The SDK reference export workflow validates the committed contract and publishes only the listed licensed data files to the private data-only reference repository, after a merge to main. The credential-bearing publication job stays on the GitHub-hosted runner and regenerates the data-only snapshot from the exact merged revision before checking out the write-key repository; CI artifacts are evidence only. It is disabled until a dedicated reference-repository write deploy key is configured in SDK_REFERENCE_WRITE_KEY and the repository variable SDK_REFERENCE_EXPORT_ENABLED is set to true. Never grant the website repository access to the private core checkout. The receiving site independently checks the export allowlist, hashes, SDK line, and locale coverage. An incompatible contract requires a reviewed website update before publication.
+The SDK validation workflow produces a data-only export from the checked revision. A reference update uses a reviewed export from an exact merged SDK commit and contains only the allowlisted schemas, example JSON, license notices, contract, and provenance. The receiving site independently checks the allowlist, hashes, SDK version line, and locale coverage. An incompatible contract requires a reviewed website update before publication.

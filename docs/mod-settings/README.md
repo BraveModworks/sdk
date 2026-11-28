@@ -25,8 +25,7 @@ For an actual settings-to-appearance binding, a theme mod can use a
 [version 2 theme payload](../declarative-sdk.md#host-owned-theme-policy)
 with one validated palette per author-defined `select` or `choice` value.
 The setting's default selects the initial palette. The SDK mock and the
-local preview manager resolve it from validated settings, not hardcoded
-names. Try the [complete example](../../examples/theme-presets). The same
+local preview manager resolve it using the validated setting values. Try the [complete example](../../examples/theme-presets). The same
 binding is available in the mock for toolbar, chooser, commands and sidebar
 policy alternatives. Native settings-aware rendering/apply paths require
 separate review.
@@ -49,9 +48,9 @@ schema. `FormPreview` stores non-default overrides in memory, exposes effective
 values and Changed markers, refuses edits under a disabled dependency chain
 while retaining existing values, and supports individual/all resets. Failed
 edits leave existing values intact. `MockHost::form_preview` creates this
-form for a validated grouped bundle active in the synthetic host. The
-[local store](../local-preview-manager.md) uses the same validator for saved
-overrides and restores them by bundle digest.
+form for a validated grouped bundle active in the synthetic host. The local
+preview manager uses the same validator for saved overrides and restores them
+by bundle digest.
 
 ## Localize a mod's settings
 
@@ -197,8 +196,7 @@ The platform owns generated settings controls, validation, per-mod storage,
 consent and capability enforcement. Authors define option names, default
 values, appearance and behavior inside the capability-specific contracts.
 No per-mod core allowlist or developer-supplied manager UI is needed.
-The local manager supports enrolled profile-scoped preview settings
-(see [profile-scoped local settings](../local-preview-manager.md#profile-scoped-local-settings)).
+The local manager supports enrolled profile-scoped preview settings.
 Actual Brave profile discovery and verified identity binding, trusted host
 resources, general capability bindings,
 reviewed sandboxed guest behavior and production application require

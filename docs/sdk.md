@@ -7,7 +7,7 @@ are available in all six templates for preview authoring. The broader guest API
 below remains a proposal; these offline tools do not authorize installation or
 native activation.
 
-The [synthetic capability broker](capability-broker.md) exercises granted
+The platform's synthetic capability broker exercises granted
 layout and settings operations, scoped events, revocation and bounded
 declarative evaluation without a native browser or executable guest.
 
@@ -52,14 +52,14 @@ Strict schema: canonical ID, semver, bounded UTF-8 strings and files; reject unk
 | ui.theme | offline opaque chrome palette or author-defined palette presets bound to a choice setting, with contrast validation | Non-security region only; stock for forced colors, high contrast and private windows |
 | ui.events | subscribe to approved layout/selection events | Opaque IDs; no page content, URL, title or history |
 | tabs.group | request group/reorder/select action | Explicit grant; eligible handles and validated user interaction; native model owns state |
-| settings.local | scalar v1 (tabs) or grouped v2 (all six templates) preview preferences | Per-mod namespace; typed host policy preset bindings in the mock only; no arbitrary filesystem or native policy authority |
+| settings.local | scalar v1 (tabs) or grouped v2 (all six templates) preview preferences | Per-mod namespace; typed host policy presets in the mock and local preview manager; no arbitrary filesystem or native policy authority |
 | ui.command | offline allowlisted toolbar and chrome context-menu buttons; synthetic scoped typed intents | Host labels/icons and trusted gestures; no arbitrary execution or page data |
 | ui.sidebar | offline bounded literal-content sidebar with approved action buttons | Explicit open, free host slot, private-window refusal and no webviews or inputs |
 
 The five host-owned policies have distinct fixed payloads and exclusive slots.
 They accept optional grouped v2 preview settings with `settings.local`, including [localized presentation text](mod-settings/README.md#localize-a-mods-settings); the
 policy inspection commands expose the validated schema and defaults without
-applying them to native behavior. See the [file chooser policy](file-chooser-capability.md)
+applying them to native behavior. See the [file chooser schema](../schemas/file-chooser.schema.json)
 and [declarative SDK](declarative-sdk.md). None grants direct file or clipboard
 access, guest execution or native activation authority.
 
@@ -73,7 +73,7 @@ Standard error codes: PERMISSION_DENIED, UNSUPPORTED_BUILD, INVALID_HANDLE, STAL
 
 ## Author workflow (offline implemented; native dev proposed)
 
-    bms init tab-strip my-mod https://github.com/owner/my-mod "My mod" MIT
+    bms init tab-strip my-mod "https://github.com/<owner>/<repo>" "My mod" MIT
     bms lint my-mod
     bms test --host mock my-mod
     bms pack my-mod my-mod.bmsdev

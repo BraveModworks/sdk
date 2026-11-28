@@ -36,7 +36,7 @@ requests, retry later. Only this explicit initialization lookup contacts
 GitHub; lint, mock tests, pack and verify remain offline.
 
 ```sh
-cargo run --locked -p bms-sdk -- init tab-strip my-mod https://github.com/owner/my-mod "My mod" MIT
+cargo run --locked -p bms-sdk -- init tab-strip my-mod "https://github.com/<owner>/<repo>" "My mod" MIT
 cargo run --locked -p bms-sdk -- lint my-mod
 cargo run --locked -p bms-sdk -- test --host mock my-mod
 cargo run --locked -p bms-sdk -- pack my-mod my-mod.bmsdev
@@ -72,7 +72,7 @@ verification APIs handle opening, validation and export. The local manager's
 Developer Studio now provides a persistent project registry, native directory
 selection, validated manifest/settings edits and unsigned export or synthetic
 preview. Live isolated runtime preview and reviewed submission integration
-remain separate gates; see the [manager guide](../apps/manager/README.md).
+require separate host qualification.
 
 ## Supported subset and schemas
 
@@ -88,13 +88,13 @@ cross-file consistency, unique setting IDs, integer bounds and lifecycle.
 - Schema version 1; stable generated GitHub-based IDs or existing canonical lowercase IDs, stable
   semantic versions, explicit bounded SDK ranges (`>=0.1.0 <0.2.0`).
 - Only `entry.kind=declarative` with fixed path `layout.json` for tab mods.
-- Separate host-owned policies are supported offline: [file chooser](file-chooser-capability.md)
+- Separate host-owned policies are supported offline: [file chooser](../schemas/file-chooser.schema.json)
   (BMSDEV02), toolbar spacing (BMSDEV03), chrome theme (BMSDEV04) and typed
   chrome commands (BMSDEV05) and sidebar panels (BMSDEV06). None can activate a guest.
 - For tab layouts, exactly one exclusive `tab-strip` slot and `ui.layout.tabs` capability.
-- Optional experimental `ui.layout.rows` declaration requests the
-  [synthetic row capability](row-capability.md); explicit host consent
-  is still required. The static mock layout and package format are unchanged.
+- The optional experimental `ui.layout.rows` declaration requests synthetic
+  row operations. The host must grant explicit consent. The declaration does
+  not change the static mock layout or package format.
 - Layout JSON: integer `tabHeightPx` (28–48) and `tabGapPx` (0–8).
   These are provisional mock bounds, not verified browser dimensions.
 - Optional fixed `settings.schema.json` with `settings.local` capability.
@@ -102,8 +102,9 @@ cross-file consistency, unique setting IDs, integer bounds and lifecycle.
   Version 2 supports ordered [grouped settings](mod-settings/README.md) for
   offline developer previews. Both versions use the same BMSDEV01 container.
   Host policy entries also accept version 2 with their own capability and
-  `settings.local`; version 1 remains exclusive to tab layouts. Settings
-  values never change the host policy or grant additional browser access.
+  `settings.local`; version 1 remains exclusive to tab layouts. A declared
+  choice can select a [host policy preset](#settings-bound-host-policy-alternatives)
+  in preview. Settings cannot grant browser access.
 - The synthetic host scopes reads/writes to the active mod, validates types and
   bounds, initializes defaults on enable and discards settings on disable.
   Settings do not dynamically bind to layout dimensions in this version.
@@ -178,8 +179,9 @@ A separate declarative package uses a fixed `toolbar.json` entry,
 `ui.layout.toolbar`, and the exclusive `toolbar` slot. It may declare
 grouped preview settings, but cannot request tab operations, guest execution
 or other browser capabilities. The
-[toolbar schema](../schemas/toolbar.schema.json) accepts only schemaVersion 1,
-buttonGapPx (0-8) and horizontalPaddingPx (4-16), all integers. The host
+[toolbar schema](../schemas/toolbar.schema.json) supports a static version 1
+policy with integer `buttonGapPx` (0–8) and `horizontalPaddingPx` (4–16), or
+version 2 settings-bound presets of those policies. The host
 interprets these as spacing between eligible ordinary toolbar controls and
 padding around that eligible region. The bounds are provisional mock values.
 
@@ -319,9 +321,9 @@ Both example directories use the same lint, test --host mock --scenario,
 pack, verify and inspect workflow described above, with matching fixtures in
 examples/fixtures/.
 
-The [native command dispatch boundary](native-command-runtime.md) now provides
-a digest-scoped host coordinator for command and sidebar activations. It
-does not yet execute actions in Brave; the live adapter is still required.
+The platform's digest-scoped coordinator handles command and sidebar
+activation checks. Executing actions in Brave requires a qualified live
+adapter.
 
 ## Host-owned sidebar panels
 
