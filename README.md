@@ -27,6 +27,10 @@ The example must pass validation and mock replay. The mock does not open a brows
 
 Start with the [declarative author walkthrough](docs/declarative-sdk.md) and [settings guide](docs/mod-settings/README.md). Some links in the imported guides refer to the separate host implementation and are not included in this staging snapshot.
 
+## Continuous integration
+
+Windows and Linux SDK checks run on pull requests and main. The approved runner-routing configuration can switch private, trusted branches to verified free fallback capacity; no credentials to the host platform are required. The hosted validation is offline-authoring evidence, not native compatibility certification.
+
 ## Source ownership and availability
 
 See [source snapshot](SOURCE-SNAPSHOT.md) for the imported revision and migration status. Until the platform dependency cutover, the existing platform SDK is authoritative. Do not independently extend or publish this snapshot. The standalone package remains unpublished (`publish = false`); offline validation is not native compatibility certification.
