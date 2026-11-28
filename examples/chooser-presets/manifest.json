@@ -1,0 +1,23 @@
+{
+    "schemaVersion":  1,
+    "id":  "org.example.chooser-presets",
+    "name":  "chooser presets example",
+    "version":  "0.1.0",
+    "sdk":  "\u003e=0.1.0 \u003c0.2.0",
+    "entry":  {
+                  "kind":  "declarative",
+                  "path":  "file-chooser.json"
+              },
+    "capabilities":  [
+                         "ui.file-chooser",
+                         "settings.local"
+                     ],
+    "slots":  [
+                  {
+                      "id":  "file-chooser",
+                      "mode":  "exclusive"
+                  }
+              ],
+    "license":  "MIT",
+    "settingsSchema":  "settings.schema.json"
+}

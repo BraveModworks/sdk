@@ -203,27 +203,35 @@ fn validate_host_policy(
             "host policy settings require grouped schema version 2",
         ));
     }
+    let schema = settings.grouped.as_deref();
+    let path = kind.path();
+    use super::PolicyDefinition;
     let entry = match kind {
-        PayloadKind::FileChooser => {
-            let policy: FileChooserPolicy = parse(payload, kind.path())?;
-            ModEntry::FileChooser(policy.validate()?)
-        }
-        PayloadKind::Toolbar => {
-            let policy: ToolbarPolicy = parse(payload, kind.path())?;
-            ModEntry::Toolbar(policy.validate()?)
-        }
-        PayloadKind::Theme => ModEntry::Theme(super::ThemeDefinition::parse(
+        PayloadKind::FileChooser => ModEntry::FileChooser(PolicyDefinition::parse(
             payload,
-            settings.grouped.as_deref(),
+            path,
+            schema,
+            FileChooserPolicy::validate,
         )?),
-        PayloadKind::Commands => {
-            let policy: CommandPolicy = parse(payload, kind.path())?;
-            ModEntry::Commands(policy.validate()?)
-        }
-        PayloadKind::Sidebar => {
-            let policy: SidebarPolicy = parse(payload, kind.path())?;
-            ModEntry::Sidebar(policy.validate()?)
-        }
+        PayloadKind::Toolbar => ModEntry::Toolbar(PolicyDefinition::parse(
+            payload,
+            path,
+            schema,
+            ToolbarPolicy::validate,
+        )?),
+        PayloadKind::Theme => ModEntry::Theme(super::ThemeDefinition::parse(payload, schema)?),
+        PayloadKind::Commands => ModEntry::Commands(PolicyDefinition::parse(
+            payload,
+            path,
+            schema,
+            CommandPolicy::validate,
+        )?),
+        PayloadKind::Sidebar => ModEntry::Sidebar(PolicyDefinition::parse(
+            payload,
+            path,
+            schema,
+            SidebarPolicy::validate,
+        )?),
         PayloadKind::Tabs => return Err(invalid("expected host-owned policy")),
     };
     Ok(ValidatedMod {

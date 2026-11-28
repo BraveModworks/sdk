@@ -1,8 +1,11 @@
 //! Versioned, author-owned palettes bound to one validated choice field.
-use crate::{form_settings::FormSchema, invalid, parse, theme::ThemePolicy, SdkError};
+use crate::{
+    form_settings::FormSchema, parse, policy_presets::validate_binding, theme::ThemePolicy,
+    SdkError,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -55,32 +58,28 @@ impl ThemePresets {
             .map(|p| p.palette)
     }
 
-    fn validate(input: PresetsInput, schema: &FormSchema) -> Result<Self, SdkError> {
-        let error = || invalid("theme presets must exactly match an unconditional choice setting");
-        let options = schema.choice_options(&input.setting).ok_or_else(error)?;
-        if input.schema_version != 2
-            || schema.show_if(&input.setting).is_some()
-            || input.presets.len() != options.len()
-        {
-            return Err(error());
+    pub fn default_palette(&self) -> ThemePolicy {
+        self.default
+    }
+
+    pub(crate) fn resolve(&self, overrides: &BTreeMap<String, Value>) -> Option<ThemePolicy> {
+        match overrides.get(self.setting()) {
+            Some(value) => self.palette(value.as_str()?),
+            None => Some(self.default_palette()),
         }
-        let mut seen = BTreeSet::new();
+    }
+
+    fn validate(input: PresetsInput, schema: Option<&FormSchema>) -> Result<Self, SdkError> {
+        let default_index = validate_binding(
+            schema,
+            input.schema_version,
+            &input.setting,
+            input.presets.iter().map(|p| p.value.as_str()),
+        )?;
         for preset in &input.presets {
-            if !options.contains(&preset.value) || !seen.insert(&preset.value) {
-                return Err(error());
-            }
             preset.palette.validate()?;
         }
-        let default = schema
-            .default_value(&input.setting)
-            .and_then(Value::as_str)
-            .ok_or_else(error)?;
-        let palette = input
-            .presets
-            .iter()
-            .find(|p| p.value == default)
-            .ok_or_else(error)?
-            .palette;
+        let palette = input.presets[default_index].palette;
         Ok(Self {
             setting: input.setting,
             presets: input.presets,
@@ -93,17 +92,7 @@ impl ThemeDefinition {
     pub(crate) fn parse(bytes: &[u8], schema: Option<&FormSchema>) -> Result<Self, SdkError> {
         match parse(bytes, "theme.json")? {
             ThemeInput::Static(policy) => Ok(Self::Static(policy.validate()?)),
-            ThemeInput::Presets(input) => Ok(Self::Presets(ThemePresets::validate(
-                input,
-                schema.ok_or_else(|| invalid("theme presets require grouped settings"))?,
-            )?)),
-        }
-    }
-
-    pub(crate) fn default_palette(&self) -> ThemePolicy {
-        match self {
-            Self::Static(policy) => *policy,
-            Self::Presets(presets) => presets.default,
+            ThemeInput::Presets(input) => Ok(Self::Presets(ThemePresets::validate(input, schema)?)),
         }
     }
 }

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertCommands",
+      "policy": {
+        "schemaVersion": 1,
+        "buttons": [
+          {
+            "action": "openFind",
+            "placement": "toolbar"
+          }
+        ]
+      }
+    },
+    {
+      "op": "setForm",
+      "key": "mode",
+      "value": "Zoom"
+    },
+    {
+      "op": "assertCommands",
+      "policy": {
+        "schemaVersion": 1,
+        "buttons": [
+          {
+            "action": "zoomIn",
+            "placement": "toolbar"
+          },
+          {
+            "action": "zoomOut",
+            "placement": "toolbar"
+          }
+        ]
+      }
+    },
+    {
+      "op": "resetForm",
+      "key": "mode"
+    },
+    {
+      "op": "assertCommands",
+      "policy": {
+        "schemaVersion": 1,
+        "buttons": [
+          {
+            "action": "openFind",
+            "placement": "toolbar"
+          }
+        ]
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertCommandsStock"
+    }
+  ]
+}

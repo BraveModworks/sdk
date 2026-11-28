@@ -51,13 +51,13 @@
       "syntax": "bms inspect <bundle.bmsdev>"
     },
     {
-      "en": "Inspect the validated file chooser policy without activation.",
-      "pt": "Inspeciona a política validada de seletor de ficheiros sem ativação.",
+      "en": "Inspect the validated static or version 2 preset file chooser policy without activation.",
+      "pt": "Inspeciona a política validada de seletor de ficheiros, estática ou de predefinições de versão 2, sem ativação.",
       "syntax": "bms chooser-policy <bundle.bmsdev>"
     },
     {
-      "en": "Inspect the validated toolbar policy without activation.",
-      "pt": "Inspeciona a política validada de barra de ferramentas sem ativação.",
+      "en": "Inspect the validated static or version 2 preset toolbar policy without activation.",
+      "pt": "Inspeciona a política validada de barra de ferramentas, estática ou de predefinições de versão 2, sem ativação.",
       "syntax": "bms toolbar-policy <bundle.bmsdev>"
     },
     {
@@ -66,13 +66,13 @@
       "syntax": "bms theme-policy <bundle.bmsdev>"
     },
     {
-      "en": "Inspect the validated command policy without activation.",
-      "pt": "Inspeciona a política validada de comandos sem ativação.",
+      "en": "Inspect the validated static or version 2 preset command policy without activation.",
+      "pt": "Inspeciona a política validada de comandos, estática ou de predefinições de versão 2, sem ativação.",
       "syntax": "bms commands-policy <bundle.bmsdev>"
     },
     {
-      "en": "Inspect the validated sidebar policy without activation.",
-      "pt": "Inspeciona a política validada de painel lateral sem ativação.",
+      "en": "Inspect the validated static or version 2 preset sidebar policy without activation.",
+      "pt": "Inspeciona a política validada de painel lateral, estática ou de predefinições de versão 2, sem ativação.",
       "syntax": "bms sidebar-policy <bundle.bmsdev>"
     }
   ],
@@ -163,11 +163,11 @@
     },
     {
       "path": "schemas/commands.schema.json",
-      "sha256": "ead8f58b6afedfed9a52ce32f4919ebd33c28a60d4a2d6e20ec82790a9f8e547"
+      "sha256": "5667e599c04016ffa807a64aac6c39ab28bcfa9a1902033ab870451fc71d04d0"
     },
     {
       "path": "schemas/file-chooser.schema.json",
-      "sha256": "f87096a18703bd520ca517d4e182df2704054517dcd6a312f1d8b2b46cda68f0"
+      "sha256": "a8b2e6b15b48ee210094fdee21e546f3b44dec4c458c4494b3a13c3b6f6c3ce2"
     },
     {
       "path": "schemas/layout.schema.json",
@@ -179,7 +179,7 @@
     },
     {
       "path": "schemas/mock-fixture.schema.json",
-      "sha256": "ed4de6ba99ba0774996371561e2b87698612d5b620ba16528026ac0a409d46cc"
+      "sha256": "e1192ac1362d1319bbe8c6f5355b37ef09e4ea00b2ddb26eefc27cbae7ad6907"
     },
     {
       "path": "schemas/mod-listing.schema.json",
@@ -195,7 +195,7 @@
     },
     {
       "path": "schemas/sidebar.schema.json",
-      "sha256": "0235c294c50eace62c9dcd6e1b5f387e53def3b85d47ae4ac1f24b28fb880de2"
+      "sha256": "0f5f5eb6efbed1f94604651cca5fa0bbbcbe714616c3ede7a9a7b5395ab28b7f"
     },
     {
       "path": "schemas/theme.schema.json",
@@ -203,16 +203,16 @@
     },
     {
       "path": "schemas/toolbar.schema.json",
-      "sha256": "8752e17547b211f07d7428502d2203ec0464187437f24fff3d3c87f817db8142"
+      "sha256": "4845acf356194a935784960abdcede02dce2ccee9b109a0105ac73bed14c8698"
     }
   ],
   "review": {
-    "en": "Refresh the offline author contract for SDK 0.1.0. All six templates support grouped version 2 preview settings; the five host policy inspectors expose validated schema and defaults without changing native behavior. Grouped v2 settings support optional localized presentation text for en-US, pt-PT, es and de without changing canonical values or permissions. Theme policy version 2 binds complete validated palettes to an unconditional choice or select setting in the mock and local preview manager; no native policy authority is granted. The command coordinator remains synthetic. Repository-based initialization resolves public GitHub metadata; existing legacy IDs remain supported. No production activation or public installer is implied.",
-    "pt": "Atualiza o contrato de autoria offline para o SDK 0.1.0. Os seis modelos suportam definições agrupadas de versão 2 em pré-visualização; os cinco comandos de inspeção de políticas expõem o esquema validado e os valores predefinidos sem alterar o comportamento nativo. As definições agrupadas de versão 2 suportam texto de apresentação localizado opcional em en-US, pt-PT, es e de, sem alterar valores canónicos nem permissões. A política de temas de versão 2 associa paletas completas e validadas a uma definição incondicional choice ou select no simulador e no gestor de pré-visualização local; não concede permissão para alterar a política nativa. O coordenador de comandos continua a ser simulado. A inicialização por repositório consulta metadados públicos do GitHub; os IDs anteriores continuam a ser suportados. Não implica ativação em produção nem instalador público."
+    "en": "Refresh the offline author contract for SDK 0.1.0. All six templates support grouped version 2 preview settings; the five host policy inspectors expose validated schema and defaults without changing native behavior. Grouped v2 settings support optional localized presentation text for en-US, pt-PT, es and de without changing canonical values or permissions. All five host policies support version 2 alternatives bound to an unconditional choice or select setting. Every alternative is validated before packing, and the mock and local preview manager resolve saved choices. Fixed-policy consumers reject version 2 alternatives; no native authority is granted. CSS textareas accept only bounded literal declarations with approved properties and values; the Windows manager validates non-default font-family selections against its native inventory. Both are inert preview data, not browser stylesheets or font-file access. The command coordinator remains synthetic. Repository-based initialization resolves public GitHub metadata; existing legacy IDs remain supported. No production activation or public installer is implied. The local manager supports enrolled profile namespaces for synthetic settings; live profile identification and activation remain unqualified. The native picker normalizes user-selected PNG, JPEG and still WebP to static PNG within byte and pixel limits. The unscoped preview stores exact-bundle, field-scoped references without original paths, metadata or rendering authority. The author guides link to files available in the SDK checkout.",
+    "pt": "Atualiza o contrato de autoria offline para o SDK 0.1.0. Os seis modelos suportam definições agrupadas de versão 2 em pré-visualização; os cinco comandos de inspeção de políticas expõem o esquema validado e os valores predefinidos sem alterar o comportamento nativo. As definições agrupadas de versão 2 suportam texto de apresentação localizado opcional em en-US, pt-PT, es e de, sem alterar valores canónicos nem permissões. As cinco políticas do anfitrião suportam alternativas de versão 2 associadas a uma definição incondicional choice ou select. Todas as alternativas são validadas antes do empacotamento; o simulador e o gestor local resolvem as escolhas guardadas. Os consumidores de políticas fixas rejeitam alternativas de versão 2; não é concedida autoridade nativa. As caixas de texto CSS aceitam apenas declarações literais limitadas a propriedades e valores permitidos; o gestor Windows valida as escolhas de tipos de letra não predefinidos com o inventário nativo. Ambos são dados de pré-visualização, sem aplicação de folhas de estilo ao navegador nem acesso a ficheiros de tipos de letra. O coordenador de comandos continua a ser simulado. A inicialização por repositório consulta metadados públicos do GitHub; os IDs anteriores continuam a ser suportados. Não implica ativação em produção nem instalador público. O gestor local suporta espaços de definições simuladas associados a perfis registados; a identificação de perfis reais e a ativação continuam por qualificar. O seletor nativo normaliza imagens PNG, JPEG e WebP estático escolhidas pelo utilizador para PNG estático, com limites de bytes e píxeis. A pré-visualização sem perfil guarda referências associadas ao pacote exato e ao campo, sem caminhos originais, metadados ou permissão de renderização. Os guias de autoria apontam para ficheiros disponíveis no repositório do SDK."
   },
   "schemaVersion": 1,
   "sdkVersion": "0.1.0",
-  "sourceFingerprint": "29ed7e1bcf0fdaca0841482c28ccebd031f025771c7e1d88668f5533a2b200a4",
+  "sourceFingerprint": "5a8a7e7da7efa60e0ea8064bcc5084d0d3f76280d666f1180e3f6b603dc0e706",
   "templates": [
     {
       "capability": "ui.layout.tabs",

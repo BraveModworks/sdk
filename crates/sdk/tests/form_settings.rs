@@ -201,3 +201,33 @@ fn dependency_chains_preserve_hidden_values_without_allowing_edits() {
     preview.reset("a").unwrap();
     assert!(preview.is_editable("c").unwrap());
 }
+
+#[test]
+fn css_preview_values_are_validated_without_rendering() {
+    let form = one(json!({
+        "key": "css", "type": "textarea", "label": "Style",
+        "code": "css", "max": 100, "default": "color: #123456"
+    }))
+    .unwrap();
+    let mut preview = FormPreview::new(&form);
+    let allowed = json!("background-color: #234567; font-size: 14px;");
+    preview.set("css", &allowed).unwrap();
+    assert_eq!(preview.value("css"), Some(&allowed));
+    for rejected in [
+        "background-image: url(https://example.test/p.png)",
+        ".page { color: #FFFFFF; }",
+        "color: #FFFFFF; color: #000000",
+    ] {
+        assert!(preview.set("css", &json!(rejected)).is_err());
+        assert_eq!(preview.value("css"), Some(&allowed));
+    }
+    let too_long = format!("{}color: #123456", " ".repeat(100));
+    assert!(preview.set("css", &json!(too_long)).is_err());
+    preview.reset("css").unwrap();
+    assert_eq!(preview.value("css"), Some(&json!("color: #123456")));
+    assert!(one(json!({
+        "key": "css", "type": "textarea", "label": "Style",
+        "code": "css", "max": 100, "default": "color: var(--untrusted)"
+    }))
+    .is_err());
+}

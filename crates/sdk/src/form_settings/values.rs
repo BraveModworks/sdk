@@ -1,5 +1,5 @@
 //! Pure normalization; no filesystem, browser, or executable content access.
-use super::{numeric::Grid, wire::ListItem};
+use super::{css, fonts, numeric::Grid, wire::ListItem};
 use regex::Regex;
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -28,7 +28,9 @@ pub(super) enum Rule {
         item: ListItem,
         max: usize,
     },
-    Image,
+    Image {
+        max_bytes: usize,
+    },
 }
 
 pub(super) fn text_ok(s: &str, min: usize, max: usize, multiline: bool) -> bool {
@@ -164,7 +166,7 @@ impl Rule {
                 .map(Value::from),
             Self::Font => value
                 .as_str()
-                .filter(|s| text_ok(s, 1, 120, false))
+                .filter(|s| fonts::valid_name(s))
                 .map(Value::from),
             Self::Multi { options, min_pick } => {
                 let selected = string_list(value, options.len())?;
@@ -185,19 +187,17 @@ impl Rule {
                     && pattern.as_ref().is_none_or(|regex| regex.is_match(s)))
                 .then(|| Value::from(s))
             }
-            // Nonempty CSS must wait for an independently reviewed parser,
-            // URL/storage policy and eligible native/page surface. Do not use
-            // a regular expression blacklist or claim it makes CSS safe.
+            // Stored preview data only; no stylesheet or native application.
             Self::Css { max } => value
                 .as_str()
-                .filter(|s| text_ok(s, 0, *max, true) && s.is_empty())
+                .filter(|s| text_ok(s, 0, *max, true) && css::valid(s))
                 .map(Value::from),
             Self::Color => hex(value.as_str()?).map(Value::from),
             Self::Shortcut => normalize_shortcut(value),
             Self::List { item, max } => normalize_list(value, *item, *max),
             // No paths supplied by authors or a webview are accepted. A
             // trusted image picker/storage boundary is a separate increment.
-            Self::Image => value.is_null().then_some(Value::Null),
+            Self::Image { .. } => value.is_null().then_some(Value::Null),
         }
     }
 }

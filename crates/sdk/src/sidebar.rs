@@ -112,14 +112,22 @@ pub struct SidebarSession {
 
 impl SidebarSession {
     pub fn open(package: &ValidatedMod, request: SidebarOpen) -> Result<Self, SdkError> {
+        let policy = package
+            .sidebar()
+            .ok_or_else(|| invalid("not a fixed sidebar package"))?;
+        Self::open_policy(policy, request)
+    }
+
+    // Only the synthetic host may pass a selected validated preset here.
+    pub(crate) fn open_policy(
+        policy: &SidebarPolicy,
+        request: SidebarOpen,
+    ) -> Result<Self, SdkError> {
         if !request.user_gesture || !request.slot_available {
             return Err(invalid(
                 "sidebar requires a user gesture and free host slot",
             ));
         }
-        let policy = package
-            .sidebar()
-            .ok_or_else(|| invalid("not a sidebar package"))?;
         let commands = CommandSession::from_buttons(
             policy.buttons(),
             request.window,

@@ -1,0 +1,23 @@
+{
+    "schemaVersion":  1,
+    "id":  "org.example.toolbar-presets",
+    "name":  "toolbar presets example",
+    "version":  "0.1.0",
+    "sdk":  "\u003e=0.1.0 \u003c0.2.0",
+    "entry":  {
+                  "kind":  "declarative",
+                  "path":  "toolbar.json"
+              },
+    "capabilities":  [
+                         "ui.layout.toolbar",
+                         "settings.local"
+                     ],
+    "slots":  [
+                  {
+                      "id":  "toolbar",
+                      "mode":  "exclusive"
+                  }
+              ],
+    "license":  "MIT",
+    "settingsSchema":  "settings.schema.json"
+}

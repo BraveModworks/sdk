@@ -36,7 +36,7 @@ requests, retry later. Only this explicit initialization lookup contacts
 GitHub; lint, mock tests, pack and verify remain offline.
 
 ```sh
-cargo run --locked -p bms-sdk -- init tab-strip my-mod https://github.com/owner/my-mod "My mod" MIT
+cargo run --locked -p bms-sdk -- init tab-strip my-mod "https://github.com/<owner>/<repo>" "My mod" MIT
 cargo run --locked -p bms-sdk -- lint my-mod
 cargo run --locked -p bms-sdk -- test --host mock my-mod
 cargo run --locked -p bms-sdk -- pack my-mod my-mod.bmsdev
@@ -72,7 +72,7 @@ verification APIs handle opening, validation and export. The local manager's
 Developer Studio now provides a persistent project registry, native directory
 selection, validated manifest/settings edits and unsigned export or synthetic
 preview. Live isolated runtime preview and reviewed submission integration
-remain separate gates; see the [manager guide](../apps/manager/README.md).
+require separate host qualification.
 
 ## Supported subset and schemas
 
@@ -88,13 +88,13 @@ cross-file consistency, unique setting IDs, integer bounds and lifecycle.
 - Schema version 1; stable generated GitHub-based IDs or existing canonical lowercase IDs, stable
   semantic versions, explicit bounded SDK ranges (`>=0.1.0 <0.2.0`).
 - Only `entry.kind=declarative` with fixed path `layout.json` for tab mods.
-- Separate host-owned policies are supported offline: [file chooser](file-chooser-capability.md)
+- Separate host-owned policies are supported offline: [file chooser](../schemas/file-chooser.schema.json)
   (BMSDEV02), toolbar spacing (BMSDEV03), chrome theme (BMSDEV04) and typed
   chrome commands (BMSDEV05) and sidebar panels (BMSDEV06). None can activate a guest.
 - For tab layouts, exactly one exclusive `tab-strip` slot and `ui.layout.tabs` capability.
-- Optional experimental `ui.layout.rows` declaration requests the
-  [synthetic row capability](row-capability.md); explicit host consent
-  is still required. The static mock layout and package format are unchanged.
+- The optional experimental `ui.layout.rows` declaration requests synthetic
+  row operations. The host must grant explicit consent. The declaration does
+  not change the static mock layout or package format.
 - Layout JSON: integer `tabHeightPx` (28–48) and `tabGapPx` (0–8).
   These are provisional mock bounds, not verified browser dimensions.
 - Optional fixed `settings.schema.json` with `settings.local` capability.
@@ -102,8 +102,9 @@ cross-file consistency, unique setting IDs, integer bounds and lifecycle.
   Version 2 supports ordered [grouped settings](mod-settings/README.md) for
   offline developer previews. Both versions use the same BMSDEV01 container.
   Host policy entries also accept version 2 with their own capability and
-  `settings.local`; version 1 remains exclusive to tab layouts. Settings
-  values never change the host policy or grant additional browser access.
+  `settings.local`; version 1 remains exclusive to tab layouts. A declared
+  choice can select a [host policy preset](#settings-bound-host-policy-alternatives)
+  in preview. Settings cannot grant browser access.
 - The synthetic host scopes reads/writes to the active mod, validates types and
   bounds, initializes defaults on enable and discards settings on disable.
   Settings do not dynamically bind to layout dimensions in this version.
@@ -137,9 +138,9 @@ commands additionally return `settings.schema` (the validated normalized form)
 and `settings.defaults` (a map from field keys to validated defaults).
 Bundles without settings retain the previous output shape. The output
 contains no saved user values, and no settings value is applied to the
-native policy. For a theme preset payload, `policy.schemaVersion` is 2 and
-`policy` contains the validated `setting` and `presets` rather than a static
-palette. Consumers must recognize the version and refuse unsupported shapes.
+native policy. For any settings-bound host policy payload, `policy.schemaVersion` is 2 and
+`policy` contains the validated `setting` and `presets` rather than a fixed
+policy. Consumers must recognize the version and refuse unsupported shapes.
 Existing catalog review and guest grants are unchanged.
 
 Both `signature_verified` and `activation_authorized` are always false.
@@ -178,8 +179,9 @@ A separate declarative package uses a fixed `toolbar.json` entry,
 `ui.layout.toolbar`, and the exclusive `toolbar` slot. It may declare
 grouped preview settings, but cannot request tab operations, guest execution
 or other browser capabilities. The
-[toolbar schema](../schemas/toolbar.schema.json) accepts only schemaVersion 1,
-buttonGapPx (0-8) and horizontalPaddingPx (4-16), all integers. The host
+[toolbar schema](../schemas/toolbar.schema.json) supports a static version 1
+policy with integer `buttonGapPx` (0–8) and `horizontalPaddingPx` (4–16), or
+version 2 settings-bound presets of those policies. The host
 interprets these as spacing between eligible ordinary toolbar controls and
 padding around that eligible region. The bounds are provisional mock values.
 
@@ -212,6 +214,37 @@ manifest entry kind. The guest broker rejects host-only entries even with no
 grants. Author-template support, manager rendering, catalog ingestion,
 signed installation and native activation are separate gates. No example
 mod is installed by default.
+
+## Settings-bound host policy alternatives
+
+All five host policy kinds accept version 2 alternatives bound to an explicit
+unconditional grouped `select` or `choice` field. Each option must have exactly
+one complete, individually valid version 1 policy. Authors choose the names,
+values and default in their schema; no core name list is required.
+
+For toolbar, chooser, commands and sidebar, the preset entries contain a
+`value` and a `policy`. Theme entries retain the `value` and `palette` wire format.
+See the complete [toolbar](../examples/toolbar-presets),
+[sidebar](../examples/sidebar-presets), [chooser](../examples/chooser-presets)
+and [commands](../examples/command-presets) examples.
+
+```sh
+cargo run --locked -p bms-sdk -- test --host mock examples/toolbar-presets --scenario examples/fixtures/toolbar-presets.json
+cargo run --locked -p bms-sdk -- test --host mock examples/sidebar-presets --scenario examples/fixtures/sidebar-presets.json
+```
+
+All alternatives are validated before packing. Mock `setForm` and `resetForm`
+resolve the selected policy; `assertChooserPolicy` compares the exact chooser
+policy. A changed form retires any open mock sidebar, which must be explicitly
+reopened with a fresh gesture. Invalid and unchanged edits leave it intact.
+The local manager restores validated saved overrides into the mock.
+
+Fixed-policy SDK getters refuse all version 2 alternatives, including themes;
+use the corresponding `*_presets` metadata or the synthetic host. Fixed native
+chooser/command/sidebar coordinators reject these bundles even with an approved
+digest. Settings-aware native consumers need their own consent, scope,
+lifetime, recovery and exact-build qualification. No new grant, data access,
+executable code or native activation is implied.
 
 ## Host-owned theme policy
 
@@ -288,9 +321,9 @@ Both example directories use the same lint, test --host mock --scenario,
 pack, verify and inspect workflow described above, with matching fixtures in
 examples/fixtures/.
 
-The [native command dispatch boundary](native-command-runtime.md) now provides
-a digest-scoped host coordinator for command and sidebar activations. It
-does not yet execute actions in Brave; the live adapter is still required.
+The platform's digest-scoped coordinator handles command and sidebar
+activation checks. Executing actions in Brave requires a qualified live
+adapter.
 
 ## Host-owned sidebar panels
 

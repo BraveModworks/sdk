@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "setting": "mode",
+  "presets": [
+    {
+      "value": "Compact",
+      "policy": {
+        "schemaVersion": 1,
+        "buttonGapPx": 1,
+        "horizontalPaddingPx": 4
+      }
+    },
+    {
+      "value": "Spacious",
+      "policy": {
+        "schemaVersion": 1,
+        "buttonGapPx": 8,
+        "horizontalPaddingPx": 16
+      }
+    }
+  ]
+}

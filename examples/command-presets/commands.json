@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "setting": "mode",
+  "presets": [
+    {
+      "value": "Reading",
+      "policy": {
+        "schemaVersion": 1,
+        "buttons": [
+          {
+            "action": "openFind",
+            "placement": "toolbar"
+          }
+        ]
+      }
+    },
+    {
+      "value": "Zoom",
+      "policy": {
+        "schemaVersion": 1,
+        "buttons": [
+          {
+            "action": "zoomIn",
+            "placement": "toolbar"
+          },
+          {
+            "action": "zoomOut",
+            "placement": "toolbar"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,80 +1,133 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "BMS host file chooser policy v1",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "schemaVersion",
-    "showRecentDownloads",
-    "offerClipboardImages",
-    "offerCopiedFiles",
-    "maxRecentSuggestions"
-  ],
-  "properties": {
-    "schemaVersion": {
-      "const": 1
-    },
-    "showRecentDownloads": {
-      "type": "boolean"
-    },
-    "offerClipboardImages": {
-      "type": "boolean"
-    },
-    "offerCopiedFiles": {
-      "type": "boolean"
-    },
-    "maxRecentSuggestions": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 24
-    }
-  },
-  "anyOf": [
+  "title": "BMS host file chooser policy",
+  "oneOf": [
     {
+      "$ref": "#/$defs/fixed"
+    },
+    {
+      "$ref": "#/$defs/presets"
+    }
+  ],
+  "$defs": {
+    "fixed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "showRecentDownloads",
+        "offerClipboardImages",
+        "offerCopiedFiles",
+        "maxRecentSuggestions"
+      ],
       "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
         "showRecentDownloads": {
-          "const": true
-        }
-      }
-    },
-    {
-      "properties": {
+          "type": "boolean"
+        },
         "offerClipboardImages": {
-          "const": true
-        }
-      }
-    },
-    {
-      "properties": {
+          "type": "boolean"
+        },
         "offerCopiedFiles": {
-          "const": true
+          "type": "boolean"
+        },
+        "maxRecentSuggestions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "showRecentDownloads": {
+              "const": true
+            }
+          }
+        },
+        {
+          "properties": {
+            "offerClipboardImages": {
+              "const": true
+            }
+          }
+        },
+        {
+          "properties": {
+            "offerCopiedFiles": {
+              "const": true
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "showRecentDownloads": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "maxRecentSuggestions": {
+                "minimum": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "maxRecentSuggestions": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "setting",
+        "presets"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "setting": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+        },
+        "presets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "policy"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "policy": {
+                "$ref": "#/$defs/fixed"
+              }
+            }
+          }
         }
       }
     }
-  ],
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "showRecentDownloads": {
-            "const": true
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "maxRecentSuggestions": {
-            "minimum": 1
-          }
-        }
-      },
-      "else": {
-        "properties": {
-          "maxRecentSuggestions": {
-            "const": 0
-          }
-        }
-      }
-    }
-  ]
+  }
 }

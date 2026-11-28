@@ -1,43 +1,96 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "BMS host command policy v1",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "schemaVersion",
-    "buttons"
-  ],
-  "properties": {
-    "schemaVersion": {
-      "const": 1
+  "title": "BMS host command policy",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/fixed"
     },
-    "buttons": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 8,
-      "uniqueItems": true,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "action",
-          "placement"
-        ],
-        "properties": {
-          "action": {
-            "enum": [
-              "zoomIn",
-              "zoomOut",
-              "resetZoom",
-              "toggleBookmarkBar",
-              "openFind"
-            ]
-          },
-          "placement": {
-            "enum": [
-              "toolbar",
-              "chromeContextMenu"
-            ]
+    {
+      "$ref": "#/$defs/presets"
+    }
+  ],
+  "$defs": {
+    "fixed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "buttons"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "buttons": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "placement"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "zoomIn",
+                  "zoomOut",
+                  "resetZoom",
+                  "toggleBookmarkBar",
+                  "openFind"
+                ]
+              },
+              "placement": {
+                "enum": [
+                  "toolbar",
+                  "chromeContextMenu"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "setting",
+        "presets"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "setting": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+        },
+        "presets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "policy"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "policy": {
+                "$ref": "#/$defs/fixed"
+              }
+            }
           }
         }
       }

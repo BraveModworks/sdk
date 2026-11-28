@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertChooserPolicy",
+      "policy": {
+        "schemaVersion": 1,
+        "showRecentDownloads": true,
+        "offerClipboardImages": false,
+        "offerCopiedFiles": false,
+        "maxRecentSuggestions": 8
+      }
+    },
+    {
+      "op": "setForm",
+      "key": "mode",
+      "value": "Clipboard images"
+    },
+    {
+      "op": "assertChooserPolicy",
+      "policy": {
+        "schemaVersion": 1,
+        "showRecentDownloads": false,
+        "offerClipboardImages": true,
+        "offerCopiedFiles": false,
+        "maxRecentSuggestions": 0
+      }
+    },
+    {
+      "op": "resetForm",
+      "key": "mode"
+    },
+    {
+      "op": "assertChooserPolicy",
+      "policy": {
+        "schemaVersion": 1,
+        "showRecentDownloads": true,
+        "offerClipboardImages": false,
+        "offerCopiedFiles": false,
+        "maxRecentSuggestions": 8
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertFileChooser",
+      "enabled": false
+    }
+  ]
+}

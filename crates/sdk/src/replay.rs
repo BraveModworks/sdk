@@ -1,8 +1,8 @@
 //! Strict, deterministic synthetic lifecycle and settings fixtures.
 use super::sidebar::{SidebarOpen, SidebarPolicy};
 use super::{
-    invalid, parse, CommandPolicy, Layout, MockHost, SdkError, SettingValue, ThemePolicy,
-    ToolbarPolicy, ValidatedMod,
+    invalid, parse, CommandPolicy, FileChooserPolicy, Layout, MockHost, SdkError, SettingValue,
+    ThemePolicy, ToolbarPolicy, ValidatedMod,
 };
 use serde::Deserialize;
 
@@ -38,6 +38,9 @@ enum Step {
     },
     AssertFileChooser {
         enabled: bool,
+    },
+    AssertChooserPolicy {
+        policy: FileChooserPolicy,
     },
     AssertToolbar {
         policy: ToolbarPolicy,
@@ -91,8 +94,13 @@ impl Step {
                 expect(host.layout() == layout, "layout assertion failed")
             }
             Self::AssertFileChooser { enabled } => expect(
-                package.file_chooser().is_some() && host.file_chooser().is_some() == enabled,
+                (package.file_chooser().is_some() || package.file_chooser_presets().is_some())
+                    && host.file_chooser().is_some() == enabled,
                 "file chooser assertion failed",
+            ),
+            Self::AssertChooserPolicy { policy } => expect(
+                host.file_chooser() == Some(policy.validate()?),
+                "chooser policy assertion failed",
             ),
             Self::AssertToolbar { policy } => expect(
                 host.toolbar() == Some(policy.validate()?),

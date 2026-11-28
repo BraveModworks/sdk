@@ -117,11 +117,23 @@ fn test_mock(dirs: &[std::ffi::OsString]) -> Result<(), String> {
         let package = load_directory(Path::new(dir)).map_err(|e| e.to_string())?;
         let id = package.id().to_owned();
         let expected = package.layout();
-        let chooser = package.file_chooser();
-        let toolbar = package.toolbar();
-        let theme = package.theme();
-        let commands = package.commands().cloned();
-        let sidebar = package.sidebar().cloned();
+        let chooser = package
+            .file_chooser()
+            .or_else(|| package.file_chooser_presets().map(|p| *p.default_policy()));
+        let toolbar = package
+            .toolbar()
+            .or_else(|| package.toolbar_presets().map(|p| *p.default_policy()));
+        let theme = package
+            .theme()
+            .or_else(|| package.theme_presets().map(|p| p.default_palette()));
+        let commands = package
+            .commands()
+            .or_else(|| package.commands_presets().map(|p| p.default_policy()))
+            .cloned();
+        let sidebar = package
+            .sidebar()
+            .or_else(|| package.sidebar_presets().map(|p| p.default_policy()))
+            .cloned();
         mock.enable(package).map_err(|e| e.to_string())?;
         if mock.layout() != expected
             || mock.file_chooser() != chooser

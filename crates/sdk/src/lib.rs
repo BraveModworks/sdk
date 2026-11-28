@@ -14,9 +14,12 @@ mod entry;
 pub mod file_chooser;
 pub mod form_settings;
 pub mod github_repository;
+mod host_policies;
 mod manifest;
 mod mock;
 mod package;
+pub mod policy_presets;
+mod preview_policy;
 pub mod project;
 pub mod project_document;
 mod replay;
@@ -28,16 +31,18 @@ use commands::CommandPolicy;
 use entry::PayloadKind;
 use file_chooser::FileChooserPolicy;
 use manifest::validate_entry;
+use policy_presets::PolicyDefinition;
 pub use settings::Setting;
 use settings::ValidatedSettings;
 use sidebar::SidebarPolicy;
 use theme::ThemePolicy;
-use theme_presets::{ThemeDefinition, ThemePresets};
+use theme_presets::ThemeDefinition;
 pub mod row_layout;
 pub mod rows;
 pub mod toolbar;
 pub use mock::{MockHost, SettingValue};
 pub use package::{inspect_file, pack_directory, verify_package, write_package};
+pub use preview_policy::PreviewPolicy;
 pub use replay::replay_fixture;
 use toolbar::ToolbarPolicy;
 
@@ -88,11 +93,11 @@ pub struct ValidatedMod {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum ModEntry {
     Tabs(Layout),
-    FileChooser(FileChooserPolicy),
-    Toolbar(ToolbarPolicy),
+    FileChooser(PolicyDefinition<FileChooserPolicy>),
+    Toolbar(PolicyDefinition<ToolbarPolicy>),
     Theme(ThemeDefinition),
-    Commands(CommandPolicy),
-    Sidebar(SidebarPolicy),
+    Commands(PolicyDefinition<CommandPolicy>),
+    Sidebar(PolicyDefinition<SidebarPolicy>),
 }
 impl ValidatedMod {
     pub fn id(&self) -> &str {
@@ -146,54 +151,6 @@ impl ValidatedMod {
     /// This is not a user grant or executable guest authorization.
     pub fn has_rows(&self) -> bool {
         self.rows_declared
-    }
-
-    /// Host-owned preferences; not a user grant or native activation authority.
-    pub fn file_chooser(&self) -> Option<FileChooserPolicy> {
-        match self.entry {
-            ModEntry::FileChooser(policy) => Some(policy),
-            _ => None,
-        }
-    }
-
-    /// Host-owned toolbar preferences; not consent or native activation authority.
-    pub fn toolbar(&self) -> Option<ToolbarPolicy> {
-        match self.entry {
-            ModEntry::Toolbar(policy) => Some(policy),
-            _ => None,
-        }
-    }
-
-    /// Host-owned eligible chrome palette; not a permission to render.
-    pub fn theme(&self) -> Option<ThemePolicy> {
-        match &self.entry {
-            ModEntry::Theme(policy) => Some(policy.default_palette()),
-            _ => None,
-        }
-    }
-
-    /// Optional author-defined palette selection; metadata, not authority.
-    pub fn theme_presets(&self) -> Option<&ThemePresets> {
-        match &self.entry {
-            ModEntry::Theme(ThemeDefinition::Presets(presets)) => Some(presets),
-            _ => None,
-        }
-    }
-
-    /// Host-owned button declarations; not consent or executable handlers.
-    pub fn commands(&self) -> Option<&CommandPolicy> {
-        match &self.entry {
-            ModEntry::Commands(policy) => Some(policy),
-            _ => None,
-        }
-    }
-
-    /// Host-owned panel declaration; does not open a panel or authorize actions.
-    pub fn sidebar(&self) -> Option<&SidebarPolicy> {
-        match &self.entry {
-            ModEntry::Sidebar(policy) => Some(policy),
-            _ => None,
-        }
     }
 }
 

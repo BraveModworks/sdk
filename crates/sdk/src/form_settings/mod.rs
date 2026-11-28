@@ -2,6 +2,9 @@
 //!
 //! Offline only: no activation, filesystem references, profile access, shortcut
 //! registration, or permission grants.
+mod css;
+mod fonts;
+mod images;
 mod numeric;
 mod preview;
 mod rules;
@@ -10,6 +13,8 @@ mod values;
 mod wire;
 
 use crate::{invalid, parse, read_bounded, SdkError, MAX_JSON};
+pub use fonts::{FontInventory, MAX_FONT_FAMILIES};
+pub use images::image_reference_digest;
 pub use preview::FormPreview;
 use serde_json::Value;
 use std::{
@@ -80,16 +85,72 @@ impl FormSchema {
         self.fields.get(key)?.show_if.as_deref()
     }
 
-    /// Validate and normalize an offline preview value. This does not authorize
-    /// applying it to Brave. Fonts other than the default, nonempty CSS, and
-    /// image paths require trusted host validation and are refused here.
+    /// Validate offline preview data without access to installed fonts.
+    /// This never authorizes applying a value to Brave.
     pub fn normalize_preview_value(&self, key: &str, value: &Value) -> Result<Value, SdkError> {
+        self.normalize_with_fonts(key, value, None)
+    }
+
+    pub fn is_font_setting(&self, key: &str) -> bool {
+        self.fields
+            .get(key)
+            .is_some_and(|field| matches!(field.rule, Rule::Font))
+    }
+
+    /// Maximum source bytes for a declared image field. The host owns the
+    /// picker and asset storage; author defaults must still be null.
+    pub fn image_max_bytes(&self, key: &str) -> Option<usize> {
+        match &self.fields.get(key)?.rule {
+            Rule::Image { max_bytes } => Some(*max_bytes),
+            _ => None,
+        }
+    }
+
+    /// Accept a non-default font only if it appears in the host inventory.
+    pub fn normalize_preview_value_with_fonts(
+        &self,
+        key: &str,
+        value: &Value,
+        fonts: &FontInventory,
+    ) -> Result<Value, SdkError> {
+        self.normalize_with_fonts(key, value, Some(fonts))
+    }
+
+    fn normalize_with_fonts(
+        &self,
+        key: &str,
+        value: &Value,
+        fonts: Option<&FontInventory>,
+    ) -> Result<Value, SdkError> {
+        if self.is_font_setting(key)
+            && self.default_value(key) != Some(value)
+            && !value
+                .as_str()
+                .is_some_and(|name| fonts.is_some_and(|f| f.contains(name)))
+        {
+            return Err(invalid("font selection requires trusted host inventory"));
+        }
+        if self.image_max_bytes(key).is_some() && !value.is_null() {
+            return Err(invalid("image selection requires trusted host storage"));
+        }
+        self.normalize_stored_value(key, value)
+    }
+
+    // A saved name may outlive its installed font. Reopening inert settings
+    // never grants access to a native font resource.
+    fn normalize_stored_value(&self, key: &str, value: &Value) -> Result<Value, SdkError> {
         let field = self
             .fields
             .get(key)
             .ok_or_else(|| invalid("unknown form setting"))?;
-        if matches!(field.rule, Rule::Font) && value != &field.default {
-            return Err(invalid("font selection requires trusted host inventory"));
+        if matches!(field.rule, Rule::Font)
+            && value != &field.default
+            && !value.as_str().is_some_and(fonts::valid_name)
+        {
+            return Err(invalid("invalid stored font name"));
+        }
+        if matches!(field.rule, Rule::Image { .. }) && image_reference_digest(value).is_some() {
+            return Ok(value.clone());
         }
         field
             .rule

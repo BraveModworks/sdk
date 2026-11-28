@@ -20,20 +20,37 @@
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["op", "key", "value"],
+            "required": [
+              "op",
+              "key",
+              "value"
+            ],
             "properties": {
-              "op": { "const": "setForm" },
-              "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,39}$" },
+              "op": {
+                "const": "setForm"
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+              },
               "value": {}
             }
           },
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["op", "key"],
+            "required": [
+              "op",
+              "key"
+            ],
             "properties": {
-              "op": { "const": "resetForm" },
-              "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,39}$" }
+              "op": {
+                "const": "resetForm"
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+              }
             }
           },
           {
@@ -499,6 +516,97 @@
               },
               "private": {
                 "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertChooserPolicy"
+              },
+              "policy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "schemaVersion",
+                  "showRecentDownloads",
+                  "offerClipboardImages",
+                  "offerCopiedFiles",
+                  "maxRecentSuggestions"
+                ],
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "showRecentDownloads": {
+                    "type": "boolean"
+                  },
+                  "offerClipboardImages": {
+                    "type": "boolean"
+                  },
+                  "offerCopiedFiles": {
+                    "type": "boolean"
+                  },
+                  "maxRecentSuggestions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 24
+                  }
+                },
+                "anyOf": [
+                  {
+                    "properties": {
+                      "showRecentDownloads": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "offerClipboardImages": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "offerCopiedFiles": {
+                        "const": true
+                      }
+                    }
+                  }
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "showRecentDownloads": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "maxRecentSuggestions": {
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "maxRecentSuggestions": {
+                          "const": 0
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }

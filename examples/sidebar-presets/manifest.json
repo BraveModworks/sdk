@@ -1,0 +1,23 @@
+{
+    "schemaVersion":  1,
+    "id":  "org.example.sidebar-presets",
+    "name":  "sidebar presets example",
+    "version":  "0.1.0",
+    "sdk":  "\u003e=0.1.0 \u003c0.2.0",
+    "entry":  {
+                  "kind":  "declarative",
+                  "path":  "sidebar.json"
+              },
+    "capabilities":  [
+                         "ui.sidebar",
+                         "settings.local"
+                     ],
+    "slots":  [
+                  {
+                      "id":  "chrome-sidebar",
+                      "mode":  "exclusive"
+                  }
+              ],
+    "license":  "MIT",
+    "settingsSchema":  "settings.schema.json"
+}

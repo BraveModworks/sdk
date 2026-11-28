@@ -1,6 +1,6 @@
 # BraveModworks SDK
 
-Independent staging workspace for the Rust `bms-sdk` library and `bms` command-line tools. Build and validate declarative mod bundles without installing or launching Brave. This is an offline authoring preview, not a native runtime or signed installer.
+Source workspace for the Rust `bms-sdk` library and `bms` command-line tools. Build and validate declarative mod bundles without installing or launching Brave. Native runtime and signed installation qualification are separate.
 
 ## Quick start
 
@@ -25,16 +25,16 @@ The example must pass validation and mock replay. The mock does not open a brows
 | `docs/` | SDK guides and settings examples |
 | `tools/export-sdk-reference.mjs` | Reviewed data-only reference export |
 
-Start with the [declarative author walkthrough](docs/declarative-sdk.md) and [settings guide](docs/mod-settings/README.md). Some links in the imported guides refer to the separate host implementation and are not included in this staging snapshot.
+Start with the [declarative author walkthrough](docs/declarative-sdk.md) and [settings guide](docs/mod-settings/README.md).
 
 ## Continuous integration
 
-Windows and Linux SDK checks run on pull requests and main. The approved runner-routing configuration can switch private, trusted branches to verified free fallback capacity; no credentials to the host platform are required. The hosted validation is offline-authoring evidence, not native compatibility certification.
+Windows and Linux SDK checks run on pull requests and `main`. Hosted validation covers offline authoring and uses only this repository.
 
 ## Source ownership and availability
 
-See [source snapshot](SOURCE-SNAPSHOT.md) for the imported revision and migration status. Until the platform dependency cutover, the existing platform SDK is authoritative. Do not independently extend or publish this snapshot. The standalone package remains unpublished (`publish = false`); offline validation is not native compatibility certification.
+See [source snapshot](SOURCE-SNAPSHOT.md) for the imported source and ownership transition. Authoring contract changes use SDK pull requests. Host consumers update their pinned snapshot after review. The standalone package remains unpublished (`publish = false`).
 
 ## Licensing
 
-The SDK crate is dual licensed under [MIT](crates/sdk/LICENSE-MIT) or [Apache-2.0](crates/sdk/LICENSE-APACHE). The SDK schemas and original examples carry their own [MIT schema notice](schemas/LICENSE) and [example notice](examples/LICENSE). The original SDK guides have the MIT license. Other materials are retained privately pending provenance and licensing review; no blanket license is granted for the platform, trademarks or branding. BraveModworks is independent and unofficial.
+The SDK crate is dual licensed under [MIT](crates/sdk/LICENSE-MIT) or [Apache-2.0](crates/sdk/LICENSE-APACHE). The SDK schemas and original examples carry their own [MIT schema notice](schemas/LICENSE) and [example notice](examples/LICENSE). The [SDK overview](docs/sdk.md) and [declarative walkthrough](docs/declarative-sdk.md) use the [MIT terms](schemas/LICENSE). Other materials are retained privately pending provenance and licensing review; no blanket license is granted for the platform, trademarks or branding. BraveModworks is independent and unofficial.

@@ -47,7 +47,7 @@
     {
       "label": "Advanced",
       "fields": [
-        { "key": "css", "type": "textarea", "code": "css", "label": "Custom CSS", "hint": "Applies to this page only. Remote URLs, @import and scripts are rejected.", "placeholder": ".clock { letter-spacing: -0.02em; }", "max": 2000, "default": "" }
+        { "key": "css", "type": "textarea", "code": "css", "label": "Custom CSS", "hint": "Saved for preview only, not rendered. Use bounded literal declarations.", "placeholder": "color: #123456; font-size: 14px;", "max": 2000, "default": "" }
       ]
     }
   ]
