@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.theme-presets",
+  "name": "Theme presets example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "theme.json"
+  },
+  "capabilities": [
+    "ui.theme",
+    "settings.local"
+  ],
+  "slots": [
+    {
+      "id": "chrome-theme",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT",
+  "settingsSchema": "settings.schema.json"
+}

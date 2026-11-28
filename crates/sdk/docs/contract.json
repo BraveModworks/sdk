@@ -1,0 +1,266 @@
+{
+  "capabilities": [
+    "ui.layout.tabs",
+    "ui.layout.rows",
+    "settings.local",
+    "ui.file-chooser",
+    "ui.layout.toolbar",
+    "ui.theme",
+    "ui.command",
+    "ui.sidebar"
+  ],
+  "commands": [
+    {
+      "en": "Create a validated starter project using the immutable ID of a public GitHub repository (system curl; no sign-in), or a legacy ID for offline creation.",
+      "pt": "Cria um projeto inicial validado com o ID imutável de um repositório público do GitHub (curl do sistema; sem autenticação) ou com um ID anterior para criação offline.",
+      "syntax": "bms init <template> <new-directory> <repository-url|legacy-id> <name> <license>"
+    },
+    {
+      "en": "Validate the complete strict package directory.",
+      "pt": "Valida toda a pasta estrita do pacote.",
+      "syntax": "bms lint <directory>"
+    },
+    {
+      "en": "Validate a grouped settings authoring schema, including declared localization catalogs for version 2.",
+      "pt": "Valida um esquema de autoria de definições agrupadas, incluindo os catálogos de traduções declarados para a versão 2.",
+      "syntax": "bms settings-lint <schema.json>"
+    },
+    {
+      "en": "Exercise the synthetic lifecycle and exclusive-slot conflicts.",
+      "pt": "Testa o ciclo de vida simulado e conflitos de espaços exclusivos.",
+      "syntax": "bms test --host mock <directory> [directory ...]"
+    },
+    {
+      "en": "Replay ordered assertions and check stock restoration.",
+      "pt": "Executa verificações ordenadas e confirma a reposição do estado original.",
+      "syntax": "bms test --host mock <directory> --scenario <fixture.json>"
+    },
+    {
+      "en": "Write a deterministic unsigned developer bundle.",
+      "pt": "Escreve um pacote de desenvolvimento determinístico não assinado.",
+      "syntax": "bms pack <directory> <new-output.bmsdev>"
+    },
+    {
+      "en": "Validate bundle framing, checksum and semantics.",
+      "pt": "Valida o formato, a soma de verificação e a semântica do pacote.",
+      "syntax": "bms verify <bundle.bmsdev>"
+    },
+    {
+      "en": "Report identity, version, digest and trust flags as JSON.",
+      "pt": "Apresenta identidade, versão, hash e indicadores de confiança em JSON.",
+      "syntax": "bms inspect <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated file chooser policy without activation.",
+      "pt": "Inspeciona a política validada de seletor de ficheiros sem ativação.",
+      "syntax": "bms chooser-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated toolbar policy without activation.",
+      "pt": "Inspeciona a política validada de barra de ferramentas sem ativação.",
+      "syntax": "bms toolbar-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated static or version 2 preset theme policy without activation.",
+      "pt": "Inspeciona a política validada de tema estático ou de predefinições de versão 2 sem ativação.",
+      "syntax": "bms theme-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated command policy without activation.",
+      "pt": "Inspeciona a política validada de comandos sem ativação.",
+      "syntax": "bms commands-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated sidebar policy without activation.",
+      "pt": "Inspeciona a política validada de painel lateral sem ativação.",
+      "syntax": "bms sidebar-policy <bundle.bmsdev>"
+    }
+  ],
+  "files": [
+    {
+      "path": "examples/LICENSE",
+      "sha256": "e47a05028265678f1b0a7872e79c6fc0aa698de312585185f74f1464630f32ad"
+    },
+    {
+      "path": "examples/chrome-commands/commands.json",
+      "sha256": "0ef05b954a9256f2a56299b9bd250a8d9b7ac64859d2aafad278b4f76cf260da"
+    },
+    {
+      "path": "examples/chrome-commands/manifest.json",
+      "sha256": "5761787e8c237870181b67181503bc6f336fc6919583c12dbfc7c4884505d98d"
+    },
+    {
+      "path": "examples/chrome-theme/manifest.json",
+      "sha256": "f05d08dc11a8fa3c24a0cf0b1093c2449efaca270115cf52d57d1a4a86b7e86f"
+    },
+    {
+      "path": "examples/chrome-theme/theme.json",
+      "sha256": "d8c3a7efcad11b052f836d6fe3b6bf0c434050ef9c5c8c04e9d929aec23ebf33"
+    },
+    {
+      "path": "examples/compact-layout/layout.json",
+      "sha256": "2ad376a3b718cfb5c9fffc2ed927317e0e8ab0086a21d50c9e25dcd2e21f6e67"
+    },
+    {
+      "path": "examples/compact-layout/manifest.json",
+      "sha256": "f1a57e9b62eb2abd7e78af9a58469c977edd70cf8b733968e4b67eddda0bce44"
+    },
+    {
+      "path": "examples/compact-layout/settings.schema.json",
+      "sha256": "1acf5fdf3839945f635c2dcb04cc09ca9c736f0666845bc22c911a214d22ac84"
+    },
+    {
+      "path": "examples/file-chooser/file-chooser.json",
+      "sha256": "bce39ab6700364ec61d562558ca7e66ffe0cb29af48294cf3b22cbd9a6cc7607"
+    },
+    {
+      "path": "examples/file-chooser/manifest.json",
+      "sha256": "46c691a3b4f9f622e70e78667b09be09b76e92b84c1b818670e3979c084b4261"
+    },
+    {
+      "path": "examples/fixtures/chrome-commands.json",
+      "sha256": "1a518e2f8d0bc27f3822e999b18b9bf198d36a4bed95e19863bdabb7a653091e"
+    },
+    {
+      "path": "examples/fixtures/chrome-theme.json",
+      "sha256": "21681ea5ddcc8ec2b84683cf7994cfe772f4951d8f1b3e849bca92d56a8e3473"
+    },
+    {
+      "path": "examples/fixtures/compact-layout.json",
+      "sha256": "f8981fc3acbcc6637a0ec76de28fbbb254a015a8cafdc52f0711c9b5395965c6"
+    },
+    {
+      "path": "examples/fixtures/file-chooser.json",
+      "sha256": "dbc46dced4c79bc2cb42fb59768b4e44ae769c46cb0c566150e0f41eb14ae3d9"
+    },
+    {
+      "path": "examples/fixtures/reading-sidebar.json",
+      "sha256": "12dfc0ce5938ea563a32707beb77016e25af1d4eff62b74838f53d2000e4c4bd"
+    },
+    {
+      "path": "examples/fixtures/toolbar-spacing.json",
+      "sha256": "cdd8281a6652d7b02bb845c1946de09bd6070ecbbaef1f385e23f2e3b8171ef9"
+    },
+    {
+      "path": "examples/reading-sidebar/manifest.json",
+      "sha256": "d41900be264e27552d740a7b304f11d4f95ad46571a43b18d68d725873e8c21e"
+    },
+    {
+      "path": "examples/reading-sidebar/sidebar.json",
+      "sha256": "ba9b961bf708a6a4332538507e422f63562a1bb5a7e42cb7e88a74f82421518b"
+    },
+    {
+      "path": "examples/toolbar-spacing/manifest.json",
+      "sha256": "1f41fcf462632b28dc530aa46183089344d1e2015b584fb1dd032c16d45c15d2"
+    },
+    {
+      "path": "examples/toolbar-spacing/toolbar.json",
+      "sha256": "8c820736557044a3028efcf10133336d729aa9b862683faf89ef00647d201b66"
+    },
+    {
+      "path": "schemas/LICENSE",
+      "sha256": "e47a05028265678f1b0a7872e79c6fc0aa698de312585185f74f1464630f32ad"
+    },
+    {
+      "path": "schemas/commands.schema.json",
+      "sha256": "ead8f58b6afedfed9a52ce32f4919ebd33c28a60d4a2d6e20ec82790a9f8e547"
+    },
+    {
+      "path": "schemas/file-chooser.schema.json",
+      "sha256": "f87096a18703bd520ca517d4e182df2704054517dcd6a312f1d8b2b46cda68f0"
+    },
+    {
+      "path": "schemas/layout.schema.json",
+      "sha256": "c1aa761c2b9abbe0f56b2731a7b8946db68c4ced58ab14542a5e625c8597487f"
+    },
+    {
+      "path": "schemas/manifest.schema.json",
+      "sha256": "3beb54b2a1e2a0f9921ef361aa623909568378611e36ffd7b717c34397b42c4d"
+    },
+    {
+      "path": "schemas/mock-fixture.schema.json",
+      "sha256": "ed4de6ba99ba0774996371561e2b87698612d5b620ba16528026ac0a409d46cc"
+    },
+    {
+      "path": "schemas/mod-listing.schema.json",
+      "sha256": "ad2c86a0a1ffcdeb4f8c2609bb10281490101b78d7658aaa64d16267cf79dee8"
+    },
+    {
+      "path": "schemas/mod-preview-metadata.schema.json",
+      "sha256": "77aa105ebcb370ad936a2a86d7846a3197a6db841e28d1f33f865c7e39034413"
+    },
+    {
+      "path": "schemas/settings.schema.json",
+      "sha256": "d218e15c22993b0977d492bb9f3e49929c113b7691b0b770b3de2c942a102627"
+    },
+    {
+      "path": "schemas/sidebar.schema.json",
+      "sha256": "0235c294c50eace62c9dcd6e1b5f387e53def3b85d47ae4ac1f24b28fb880de2"
+    },
+    {
+      "path": "schemas/theme.schema.json",
+      "sha256": "dd8af9ea35dcae9cd1b1031a4ee3adf7e0d156e11326c1c28fc039960e1e90d9"
+    },
+    {
+      "path": "schemas/toolbar.schema.json",
+      "sha256": "8752e17547b211f07d7428502d2203ec0464187437f24fff3d3c87f817db8142"
+    }
+  ],
+  "review": {
+    "en": "Refresh the offline author contract for SDK 0.1.0. All six templates support grouped version 2 preview settings; the five host policy inspectors expose validated schema and defaults without changing native behavior. Grouped v2 settings support optional localized presentation text for en-US, pt-PT, es and de without changing canonical values or permissions. Theme policy version 2 binds complete validated palettes to an unconditional choice or select setting in the mock and local preview manager; no native policy authority is granted. The command coordinator remains synthetic. Repository-based initialization resolves public GitHub metadata; existing legacy IDs remain supported. No production activation or public installer is implied.",
+    "pt": "Atualiza o contrato de autoria offline para o SDK 0.1.0. Os seis modelos suportam definições agrupadas de versão 2 em pré-visualização; os cinco comandos de inspeção de políticas expõem o esquema validado e os valores predefinidos sem alterar o comportamento nativo. As definições agrupadas de versão 2 suportam texto de apresentação localizado opcional em en-US, pt-PT, es e de, sem alterar valores canónicos nem permissões. A política de temas de versão 2 associa paletas completas e validadas a uma definição incondicional choice ou select no simulador e no gestor de pré-visualização local; não concede permissão para alterar a política nativa. O coordenador de comandos continua a ser simulado. A inicialização por repositório consulta metadados públicos do GitHub; os IDs anteriores continuam a ser suportados. Não implica ativação em produção nem instalador público."
+  },
+  "schemaVersion": 1,
+  "sdkVersion": "0.1.0",
+  "sourceFingerprint": "29ed7e1bcf0fdaca0841482c28ccebd031f025771c7e1d88668f5533a2b200a4",
+  "templates": [
+    {
+      "capability": "ui.layout.tabs",
+      "folder": "compact-layout",
+      "payload": "layout",
+      "slot": "tab-strip",
+      "slug": "tabs",
+      "template": "tab-strip"
+    },
+    {
+      "capability": "ui.layout.toolbar",
+      "folder": "toolbar-spacing",
+      "payload": "toolbar",
+      "slot": "toolbar",
+      "slug": "toolbar",
+      "template": "toolbar"
+    },
+    {
+      "capability": "ui.theme",
+      "folder": "chrome-theme",
+      "payload": "theme",
+      "slot": "chrome-theme",
+      "slug": "theme",
+      "template": "theme"
+    },
+    {
+      "capability": "ui.command",
+      "folder": "chrome-commands",
+      "payload": "commands",
+      "slot": "chrome-commands",
+      "slug": "commands",
+      "template": "commands"
+    },
+    {
+      "capability": "ui.sidebar",
+      "folder": "reading-sidebar",
+      "payload": "sidebar",
+      "slot": "chrome-sidebar",
+      "slug": "sidebar",
+      "template": "sidebar"
+    },
+    {
+      "capability": "ui.file-chooser",
+      "folder": "file-chooser",
+      "payload": "file-chooser",
+      "slot": "file-chooser",
+      "slug": "file-chooser",
+      "template": "file-chooser"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    {
+      "label": "Appearance",
+      "fields": [
+        {
+          "key": "theme",
+          "type": "select",
+          "label": "Picker theme",
+          "hint": "Choose a theme provided by this mod.",
+          "options": ["system", "midnight", "solar", "paper", "neon"],
+          "default": "system"
+        },
+        {
+          "key": "accent",
+          "type": "color",
+          "label": "Accent color",
+          "default": "#FF5A00"
+        },
+        {
+          "key": "compact",
+          "type": "boolean",
+          "label": "Compact layout",
+          "default": false
+        }
+      ]
+    }
+  ]
+}

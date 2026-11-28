@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertFileChooser",
+      "enabled": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertFileChooser",
+      "enabled": true
+    },
+    {
+      "op": "assertLayout",
+      "layout": {
+        "tabHeightPx": 40,
+        "tabGapPx": 4
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertFileChooser",
+      "enabled": false
+    }
+  ]
+}

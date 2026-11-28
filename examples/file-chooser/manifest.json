@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.file-chooser",
+  "name": "File chooser example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "file-chooser.json"
+  },
+  "capabilities": [
+    "ui.file-chooser"
+  ],
+  "slots": [
+    {
+      "id": "file-chooser",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "LicenseRef-Example-Only"
+}

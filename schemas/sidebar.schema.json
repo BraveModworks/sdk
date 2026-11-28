@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS host sidebar policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "side",
+    "widthPx",
+    "blocks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "side": {
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "widthPx": {
+      "type": "integer",
+      "minimum": 220,
+      "maximum": 480
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "text"
+            ],
+            "properties": {
+              "type": {
+                "const": "heading"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[^<>\\x00-\\x1f\\x7f]+$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "text"
+            ],
+            "properties": {
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^<>\\x00-\\x1f\\x7f]+$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "action"
+            ],
+            "properties": {
+              "type": {
+                "const": "action"
+              },
+              "action": {
+                "enum": [
+                  "zoomIn",
+                  "zoomOut",
+                  "resetZoom",
+                  "toggleBookmarkBar",
+                  "openFind"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

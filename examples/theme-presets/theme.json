@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "setting": "palette",
+  "presets": [
+    {
+      "value": "Midnight",
+      "palette": {
+        "schemaVersion": 1,
+        "surface": "#12131A",
+        "foreground": "#F1F0F7",
+        "accent": "#9B7BFF",
+        "accentForeground": "#12131A"
+      }
+    },
+    {
+      "value": "Paper",
+      "palette": {
+        "schemaVersion": 1,
+        "surface": "#F3F0E9",
+        "foreground": "#302C25",
+        "accent": "#99602C",
+        "accentForeground": "#FFFFFF"
+      }
+    },
+    {
+      "value": "Nord",
+      "palette": {
+        "schemaVersion": 1,
+        "surface": "#2E3440",
+        "foreground": "#ECEFF4",
+        "accent": "#88C0D0",
+        "accentForeground": "#2E3440"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS host file chooser policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "showRecentDownloads",
+    "offerClipboardImages",
+    "offerCopiedFiles",
+    "maxRecentSuggestions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "showRecentDownloads": {
+      "type": "boolean"
+    },
+    "offerClipboardImages": {
+      "type": "boolean"
+    },
+    "offerCopiedFiles": {
+      "type": "boolean"
+    },
+    "maxRecentSuggestions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24
+    }
+  },
+  "anyOf": [
+    {
+      "properties": {
+        "showRecentDownloads": {
+          "const": true
+        }
+      }
+    },
+    {
+      "properties": {
+        "offerClipboardImages": {
+          "const": true
+        }
+      }
+    },
+    {
+      "properties": {
+        "offerCopiedFiles": {
+          "const": true
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "showRecentDownloads": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "maxRecentSuggestions": {
+            "minimum": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "maxRecentSuggestions": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ]
+}
