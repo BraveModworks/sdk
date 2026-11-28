@@ -1,37 +1,46 @@
 name: Standalone SDK validation
+
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      linux_runner:
-        description: Approved isolated Linux runner label
-        required: true
-        type: string
-      windows_runner:
-        description: Approved isolated Windows runner label
-        required: true
-        type: string
+
 permissions:
   contents: read
+
 concurrency:
   group: standalone-sdk-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
-  linux:
-    runs-on: ${{ inputs.linux_runner }}
+  validate:
+    name: SDK checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    # Fallback labels are enabled only after the repository is enrolled
+    # in the corresponding approved provider and free capacity is verified.
+    runs-on: ${{ github.event.repository.private == true && github.event_name != 'pull_request_target' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.ref_type != 'tag' && ((matrix.os == 'windows-2022' && vars.CI_USE_AVREA == 'true' && (vars.CI_WINDOWS_FALLBACK == 'blocked' && 'ci-free-capacity-unavailable' || 'avrea-windows-2025-2-vcpu')) || (matrix.os == 'ubuntu-24.04' && vars.CI_USE_SENGI == 'true' && (vars.CI_LINUX_FALLBACK == 'blocked' && 'ci-free-capacity-unavailable' || vars.CI_LINUX_FALLBACK == 'avrea' && 'avrea-ubuntu-24.04-2-vcpu' || 'sengi-basic-2-ubuntu-2404'))) || matrix.os }}
     timeout-minutes: 15
+    env:
+      CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked --workspace
-      - run: node tools/export-sdk-reference.mjs HEAD "$RUNNER_TEMP/sdk-reference"
-  windows:
-    runs-on: ${{ inputs.windows_runner }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: cargo test --locked --workspace
+      - name: Install the pinned toolchain
+        run: rustup show
+      - name: Formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        if: runner.os == 'Linux'
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: SDK tests and authoring contract
+        run: cargo test --locked --workspace
+      - name: Verify data-only reference export
+        if: runner.os == 'Linux'
+        shell: bash
+        run: node tools/export-sdk-reference.mjs HEAD "$RUNNER_TEMP/sdk-reference"
