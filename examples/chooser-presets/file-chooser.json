@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "setting": "mode",
+  "presets": [
+    {
+      "value": "Recent downloads",
+      "policy": {
+        "schemaVersion": 1,
+        "showRecentDownloads": true,
+        "offerClipboardImages": false,
+        "offerCopiedFiles": false,
+        "maxRecentSuggestions": 8
+      }
+    },
+    {
+      "value": "Clipboard images",
+      "policy": {
+        "schemaVersion": 1,
+        "showRecentDownloads": false,
+        "offerClipboardImages": true,
+        "offerCopiedFiles": false,
+        "maxRecentSuggestions": 0
+      }
+    }
+  ]
+}

@@ -142,10 +142,13 @@ pub(super) fn compile(input: &FieldInput) -> Result<Rule, SdkError> {
             })
         }
         Kind::Image => {
-            if input.max_mb.is_some_and(|n| !(n > 0.0 && n <= 20.0)) {
+            let mb = input.max_mb.unwrap_or(5.0);
+            if !(mb > 0.0 && mb <= 20.0) {
                 return Err(error());
             }
-            Ok(Rule::Image)
+            Ok(Rule::Image {
+                max_bytes: (mb * 1024.0 * 1024.0).floor() as usize,
+            })
         }
     }
 }

@@ -137,9 +137,9 @@ commands additionally return `settings.schema` (the validated normalized form)
 and `settings.defaults` (a map from field keys to validated defaults).
 Bundles without settings retain the previous output shape. The output
 contains no saved user values, and no settings value is applied to the
-native policy. For a theme preset payload, `policy.schemaVersion` is 2 and
-`policy` contains the validated `setting` and `presets` rather than a static
-palette. Consumers must recognize the version and refuse unsupported shapes.
+native policy. For any settings-bound host policy payload, `policy.schemaVersion` is 2 and
+`policy` contains the validated `setting` and `presets` rather than a fixed
+policy. Consumers must recognize the version and refuse unsupported shapes.
 Existing catalog review and guest grants are unchanged.
 
 Both `signature_verified` and `activation_authorized` are always false.
@@ -212,6 +212,37 @@ manifest entry kind. The guest broker rejects host-only entries even with no
 grants. Author-template support, manager rendering, catalog ingestion,
 signed installation and native activation are separate gates. No example
 mod is installed by default.
+
+## Settings-bound host policy alternatives
+
+All five host policy kinds accept version 2 alternatives bound to an explicit
+unconditional grouped `select` or `choice` field. Each option must have exactly
+one complete, individually valid version 1 policy. Authors choose the names,
+values and default in their schema; no core name list is required.
+
+For toolbar, chooser, commands and sidebar, the preset entries contain a
+`value` and a `policy`. Theme entries retain the `value` and `palette` wire format.
+See the complete [toolbar](../examples/toolbar-presets),
+[sidebar](../examples/sidebar-presets), [chooser](../examples/chooser-presets)
+and [commands](../examples/command-presets) examples.
+
+```sh
+cargo run --locked -p bms-sdk -- test --host mock examples/toolbar-presets --scenario examples/fixtures/toolbar-presets.json
+cargo run --locked -p bms-sdk -- test --host mock examples/sidebar-presets --scenario examples/fixtures/sidebar-presets.json
+```
+
+All alternatives are validated before packing. Mock `setForm` and `resetForm`
+resolve the selected policy; `assertChooserPolicy` compares the exact chooser
+policy. A changed form retires any open mock sidebar, which must be explicitly
+reopened with a fresh gesture. Invalid and unchanged edits leave it intact.
+The local manager restores validated saved overrides into the mock.
+
+Fixed-policy SDK getters refuse all version 2 alternatives, including themes;
+use the corresponding `*_presets` metadata or the synthetic host. Fixed native
+chooser/command/sidebar coordinators reject these bundles even with an approved
+digest. Settings-aware native consumers need their own consent, scope,
+lifetime, recovery and exact-build qualification. No new grant, data access,
+executable code or native activation is implied.
 
 ## Host-owned theme policy
 

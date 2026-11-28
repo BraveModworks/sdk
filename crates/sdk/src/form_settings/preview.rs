@@ -1,5 +1,5 @@
 //! In-memory, schema-bound form state for an offline preview.
-use super::FormSchema;
+use super::{FontInventory, FormSchema};
 use crate::{invalid, SdkError};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -21,13 +21,14 @@ impl<'a> FormPreview<'a> {
 
     /// Restore normalized, non-default values from trusted-host storage.
     /// A saved value may precede a later edit that disabled its dependency.
+    /// Font names are inert here; an actual renderer must resolve them again.
     pub fn restore<'value>(
         schema: &'a FormSchema,
         overrides: impl IntoIterator<Item = (&'value str, &'value Value)>,
     ) -> Result<Self, SdkError> {
         let mut preview = Self::new(schema);
         for (key, value) in overrides {
-            let normalized = schema.normalize_preview_value(key, value)?;
+            let normalized = schema.normalize_stored_value(key, value)?;
             if normalized != *value
                 || schema.default_value(key) == Some(value)
                 || preview
@@ -71,10 +72,41 @@ impl<'a> FormPreview<'a> {
     }
 
     pub fn set(&mut self, key: &str, value: &Value) -> Result<(), SdkError> {
+        self.set_normalized(key, self.schema.normalize_preview_value(key, value)?)
+    }
+
+    /// A trusted host supplies the inventory, never an author or a webview.
+    pub fn set_font(
+        &mut self,
+        key: &str,
+        value: &Value,
+        fonts: &FontInventory,
+    ) -> Result<(), SdkError> {
+        if !self.schema.is_font_setting(key) {
+            return Err(invalid("not a font setting"));
+        }
+        self.set_normalized(
+            key,
+            self.schema
+                .normalize_preview_value_with_fonts(key, value, fonts)?,
+        )
+    }
+
+    /// Trusted host only: bind a stored image to a declared field. The host
+    /// must verify ownership and contents before supplying this reference.
+    pub fn set_image_reference(&mut self, key: &str, value: &Value) -> Result<(), SdkError> {
+        if self.schema.image_max_bytes(key).is_none()
+            || super::image_reference_digest(value).is_none()
+        {
+            return Err(invalid("not a valid stored image reference"));
+        }
+        self.set_normalized(key, value.clone())
+    }
+
+    fn set_normalized(&mut self, key: &str, normalized: Value) -> Result<(), SdkError> {
         if !self.is_editable(key)? {
             return Err(invalid("form setting is disabled by its dependency"));
         }
-        let normalized = self.schema.normalize_preview_value(key, value)?;
         if self.schema.default_value(key) == Some(&normalized) {
             self.overrides.remove(key);
         } else {

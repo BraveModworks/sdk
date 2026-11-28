@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "enable"
+    },
+    {
+      "op": "openSidebar"
+    },
+    {
+      "op": "assertSidebar",
+      "policy": {
+        "schemaVersion": 1,
+        "side": "right",
+        "widthPx": 280,
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Reading"
+          },
+          {
+            "type": "action",
+            "action": "zoomIn"
+          }
+        ]
+      }
+    },
+    {
+      "op": "setForm",
+      "key": "mode",
+      "value": "Navigation"
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    },
+    {
+      "op": "openSidebar"
+    },
+    {
+      "op": "assertSidebar",
+      "policy": {
+        "schemaVersion": 1,
+        "side": "left",
+        "widthPx": 420,
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Navigation"
+          },
+          {
+            "type": "action",
+            "action": "openFind"
+          }
+        ]
+      }
+    },
+    {
+      "op": "resetForm",
+      "key": "mode"
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    },
+    {
+      "op": "openSidebar"
+    },
+    {
+      "op": "assertSidebar",
+      "policy": {
+        "schemaVersion": 1,
+        "side": "right",
+        "widthPx": 280,
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Reading"
+          },
+          {
+            "type": "action",
+            "action": "zoomIn"
+          }
+        ]
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertSidebarStock",
+      "private": false
+    }
+  ]
+}

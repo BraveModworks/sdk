@@ -26,9 +26,10 @@ For an actual settings-to-appearance binding, a theme mod can use a
 with one validated palette per author-defined `select` or `choice` value.
 The setting's default selects the initial palette. The SDK mock and the
 local preview manager resolve it from validated settings, not hardcoded
-names. Try the [complete example](../../examples/theme-presets). This
-binding is currently implemented for the eligible chrome theme capability;
-other capabilities still require their own reviewed rendering/apply paths.
+names. Try the [complete example](../../examples/theme-presets). The same
+binding is available in the mock for toolbar, chooser, commands and sidebar
+policy alternatives. Native settings-aware rendering/apply paths require
+separate review.
 
 ```sh
 cargo run --locked -p bms-sdk -- settings-lint docs/mod-settings/examples/quiet-new-tab.settings.schema.json
@@ -135,18 +136,60 @@ contract. The original unversioned authoring schema does not support catalogs.
 - Select/choice and multi options must be distinct; list entries are trimmed
   and site names lowercased, with duplicate detection after normalization.
   Colors normalize to uppercase hex, and duplicate swatches are refused.
-- Font declarations are supported; preview accepts only the default until a
-  trusted host enumerates installed fonts and resolves fallback. Shortcut
+- For a select with `"source": "fonts"`, the Windows manager enumerates
+  installed font family names through the native host and checks every
+  non-default selection against a fresh inventory before saving. The plain
+  SDK mock and unsupported platforms still accept only the declared default.
+  Defaults must also be family names, not paths, vertical aliases, or empty
+  names. Previously accepted path-shaped defaults must be replaced.
+  Saved names are inert data; if a font disappears, the manager retains the
+  setting and offers a replacement or reset. Native rendering and fallback
+  resolution remain unqualified. Shortcut
   authoring checks canonical ordered Ctrl/Alt/Shift modifiers, supported
   key names and a baseline set of reserved Brave shortcuts. There is no
   shortcut registration or permission to use browser commands. The real
   accelerator table, consent and target ownership remain required.
-- CSS textarea accepts only an empty value/default. Nonempty CSS requires a
-  separately reviewed parser and resource policy; a regex blacklist is
-  insufficient. Image defaults and preview values must be null until a
-  trusted picker, validated media and mod-owned storage are available. No
-  author or webview path is accepted. Match-theme state requires a trusted
-  theme source and is not yet implemented.
+- CSS textarea accepts an empty value or a bounded declaration list, saved
+  as inert preview data. It does not render or apply styles. See the grammar
+  below. Match-theme state requires a trusted theme source and is not yet
+  implemented.
+- An image field must declare a null default. The plain SDK setter cannot
+  supply a path or resource reference. In the local manager, the native file
+  picker accepts PNG, JPEG and still WebP up to the field's `maxMb` limit.
+  The default is 5 MiB and the maximum is 20 MiB. The manager decodes images
+  up to 4096 pixels per side and 4,194,304 pixels in total, then saves them as
+  static RGBA PNGs without their original metadata or filenames. The unscoped
+  local preview stores an opaque reference tied to the exact bundle and field. A
+  reference alone grants no file access or rendering authority. Removed or
+  replaced images become eligible for reviewed Storage cleanup. This is
+  preview-only storage; no live Brave or guest image renderer is enabled.
+
+### CSS preview declaration grammar
+
+For a textarea with `"code": "css"`, enter declarations such as
+`color: #123456; font-size: 14px; border-radius: 8px;`. Older SDK builds
+that accept only empty CSS values reject this nonempty example.
+
+| Property | Accepted values |
+| --- | --- |
+| `color`, `border-color` | Six-digit hex color |
+| `background-color` | Six-digit hex color or `transparent` |
+| `font-size`, `line-height` | Integer pixels, 8–96 or 8–160 respectively |
+| `padding`, `margin`, `border-radius` | Integer pixels, 0–64 |
+| `border-width` | Integer pixels, 0–8 |
+| `font-weight` | `normal`, `bold`, or 100–900 in steps of 100 |
+| `font-style` | `normal` or `italic` |
+| `text-align` | `start`, `end`, `left`, `right`, or `center` |
+| `border-style` | `none`, `solid`, `dashed`, or `dotted` |
+
+Separate declarations with semicolons. A trailing semicolon is optional.
+Use lowercase property names, explicit `px` units for lengths (unitless
+zero is allowed for lengths with a zero minimum), and no duplicate
+properties. The field's character limit still applies. The parser rejects
+selectors, braces, at-rules, functions, comments, escapes, variables, and
+any other property or value outside this grammar. It does not evaluate CSS
+or accept URLs, scripts, or file references. Native rendering requires a
+separately reviewed typed projection and eligible surface.
 
 ## Next gates
 
@@ -154,7 +197,10 @@ The platform owns generated settings controls, validation, per-mod storage,
 consent and capability enforcement. Authors define option names, default
 values, appearance and behavior inside the capability-specific contracts.
 No per-mod core allowlist or developer-supplied manager UI is needed.
-Brave-profile settings, trusted host resources, general capability bindings,
+The local manager supports enrolled profile-scoped preview settings
+(see [profile-scoped local settings](../local-preview-manager.md#profile-scoped-local-settings)).
+Actual Brave profile discovery and verified identity binding, trusted host
+resources, general capability bindings,
 reviewed sandboxed guest behavior and production application require
 separate integration. Catalog acceptance and production installation
 must revalidate the complete schema and all authorized values.

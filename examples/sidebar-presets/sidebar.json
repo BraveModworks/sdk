@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "setting": "mode",
+  "presets": [
+    {
+      "value": "Reading",
+      "policy": {
+        "schemaVersion": 1,
+        "side": "right",
+        "widthPx": 280,
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Reading"
+          },
+          {
+            "type": "action",
+            "action": "zoomIn"
+          }
+        ]
+      }
+    },
+    {
+      "value": "Navigation",
+      "policy": {
+        "schemaVersion": 1,
+        "side": "left",
+        "widthPx": 420,
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Navigation"
+          },
+          {
+            "type": "action",
+            "action": "openFind"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -27,42 +27,54 @@ pub enum SettingValue {
 
 impl MockHost {
     pub fn file_chooser(&self) -> Option<FileChooserPolicy> {
-        self.active.as_ref().and_then(ValidatedMod::file_chooser)
+        let package = self.active.as_ref()?;
+        match package.file_chooser_presets() {
+            Some(presets) => presets.resolve(&self.form_values).copied(),
+            None => package.file_chooser(),
+        }
     }
 
     pub fn toolbar(&self) -> Option<ToolbarPolicy> {
-        self.active.as_ref().and_then(ValidatedMod::toolbar)
+        let package = self.active.as_ref()?;
+        match package.toolbar_presets() {
+            Some(presets) => presets.resolve(&self.form_values).copied(),
+            None => package.toolbar(),
+        }
     }
 
     pub fn theme(&self, private: bool, accessibility_override: bool) -> Option<ThemePolicy> {
         let package = self.active.as_ref()?;
         let palette = match package.theme_presets() {
-            Some(presets) => match self.form_values.get(presets.setting()) {
-                Some(value) => presets.palette(value.as_str()?)?,
-                None => package.theme()?,
-            },
+            Some(presets) => presets.resolve(&self.form_values)?,
             None => package.theme()?,
         };
         palette.effective(private, accessibility_override)
     }
 
     pub fn commands(&self) -> Option<&CommandPolicy> {
-        self.active.as_ref().and_then(ValidatedMod::commands)
+        let package = self.active.as_ref()?;
+        match package.commands_presets() {
+            Some(presets) => presets.resolve(&self.form_values),
+            None => package.commands(),
+        }
     }
 
     pub fn sidebar(&self) -> Option<&SidebarPolicy> {
-        self.active.as_ref().and_then(ValidatedMod::sidebar)
+        let package = self.active.as_ref()?;
+        match package.sidebar_presets() {
+            Some(presets) => presets.resolve(&self.form_values),
+            None => package.sidebar(),
+        }
     }
 
     pub fn open_sidebar(&mut self, request: SidebarOpen) -> Result<(), SdkError> {
         if self.sidebar.is_some() {
             return Err(invalid("CONFLICT: mock sidebar already open"));
         }
-        let package = self
-            .active
-            .as_ref()
-            .ok_or_else(|| invalid("MOD_DISABLED: no active mod"))?;
-        self.sidebar = Some(SidebarSession::open(package, request)?);
+        let policy = self
+            .sidebar()
+            .ok_or_else(|| invalid("MOD_DISABLED: no sidebar policy"))?;
+        self.sidebar = Some(SidebarSession::open_policy(policy, request)?);
         Ok(())
     }
 
@@ -174,7 +186,7 @@ impl MockHost {
             .form_settings()
             .ok_or_else(|| invalid("no grouped settings"))?;
         let preview = FormPreview::restore(schema, overrides.iter().map(|(k, v)| (k.as_str(), v)))?;
-        self.form_values = preview.into_overrides();
+        self.replace_form_values(preview.into_overrides());
         Ok(())
     }
 
@@ -197,8 +209,19 @@ impl MockHost {
             Some(value) => preview.set(key, value)?,
             None => preview.reset(key)?,
         }
-        self.form_values = preview.into_overrides();
+        self.replace_form_values(preview.into_overrides());
         Ok(())
+    }
+
+    // A changed form invalidates any open panel lifetime before the new
+    // policy can be observed. Invalid and idempotent edits leave it intact.
+    fn replace_form_values(&mut self, values: BTreeMap<String, Value>) {
+        if self.form_values != values {
+            if let Some(mut panel) = self.sidebar.take() {
+                panel.close();
+            }
+            self.form_values = values;
+        }
     }
 
     pub fn set_setting(

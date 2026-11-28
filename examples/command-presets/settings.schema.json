@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    {
+      "label": "Appearance and behavior",
+      "fields": [
+        {
+          "key": "mode",
+          "type": "select",
+          "label": "Mode",
+          "options": [
+            "Reading",
+            "Zoom"
+          ],
+          "default": "Reading"
+        }
+      ]
+    }
+  ]
+}

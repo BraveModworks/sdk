@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertToolbar",
+      "policy": {
+        "schemaVersion": 1,
+        "buttonGapPx": 1,
+        "horizontalPaddingPx": 4
+      }
+    },
+    {
+      "op": "setForm",
+      "key": "mode",
+      "value": "Spacious"
+    },
+    {
+      "op": "assertToolbar",
+      "policy": {
+        "schemaVersion": 1,
+        "buttonGapPx": 8,
+        "horizontalPaddingPx": 16
+      }
+    },
+    {
+      "op": "resetForm",
+      "key": "mode"
+    },
+    {
+      "op": "assertToolbar",
+      "policy": {
+        "schemaVersion": 1,
+        "buttonGapPx": 1,
+        "horizontalPaddingPx": 4
+      }
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertToolbarStock"
+    }
+  ]
+}

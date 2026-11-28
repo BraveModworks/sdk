@@ -1,7 +1,7 @@
 //! Declarative chooser preferences and a synthetic trusted-host request lifecycle.
 //! No clipboard, filesystem, browser, or guest protocol access is provided.
 use super::{invalid, SdkError};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_TOKEN: AtomicU64 = AtomicU64::new(0);
@@ -9,7 +9,7 @@ static NEXT_TOKEN: AtomicU64 = AtomicU64::new(0);
 pub const MAX_SELECTION: u8 = 16;
 pub const MAX_SUGGESTIONS: u8 = 24;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FileChooserPolicy {
     pub schema_version: u32,
