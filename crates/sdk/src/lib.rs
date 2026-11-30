@@ -14,6 +14,7 @@ mod entry;
 pub mod file_chooser;
 pub mod form_settings;
 pub mod github_repository;
+pub mod hooks;
 mod host_policies;
 mod manifest;
 mod mock;

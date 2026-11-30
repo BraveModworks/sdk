@@ -92,3 +92,24 @@ The proposed native `dev` command is not implemented.
 ## Version policy
 
 SDK semver independent of host and adapter; explicit capability availability and compatible version ranges. New optional capabilities can be added without changing existing contracts. Breaking API changes require major-version policy, migration notes and deprecation window. Unsupported SDK or capabilities disable installation/activation with a clear reason. Adapter compatibility is tied to actual browser identity, not SDK version.
+
+## Experimental typed browser-hook contract
+
+The SDK exposes `hooks::BrowserHook::TabStripRows` (wire identity
+`tab-strip.rows`) for the first semantic native hook surface. Authors
+request the existing `ui.layout.tabs` and `ui.layout.rows` capabilities.
+The host must separately verify consent, exact adapter compatibility and
+window scope. A declaration alone never activates a hook.
+
+The event contains a revision and the bounded row model, or a null model
+when the hook is unavailable. The author chooses row ordinals; the SDK's
+`BrowserHookEvent::claim_rows` validates topology and fit and returns a
+revision-bound `RowHookIntent`. Unknown hooks and fields are rejected.
+The host must independently validate the claim against the live model.
+No raw addresses, function symbols, process memory or third-party DLLs
+are part of this interface. The trusted adapter owns native callbacks.
+
+This is an offline contract with tests, not an implemented subscription
+transport or a native activation guarantee. On missing support or an
+invalid event/intent, keep stock behavior. Real Brave integration and
+signed adapter qualification remain separate host gates.
