@@ -19,7 +19,5 @@ with the merged platform tree. This workspace retains its own Cargo workspace,
 lockfile, Rust toolchain, workflows, and release-note configuration.
 
 The standalone SDK owns authoring changes. The platform consumes an exact pin
-from reviewed SDK history, including the guide and contract changes. The SDK
-library remains unpublished. The [component license notices](README.md#licensing)
-describe the material covered by each license. Public distribution requires
-separate approval and provenance review.
+from reviewed SDK history, including the guide and contract changes. See
+[SDK licensing](README.md#licensing) for the source and component notices.
