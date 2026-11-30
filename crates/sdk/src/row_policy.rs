@@ -3,6 +3,7 @@ use crate::{
     hooks::{BrowserHookEvent, HookError, RowHookIntent},
     invalid,
     rows::{RowMember, RowModel, MAX_ROW_COUNT, MAX_ROW_ITEMS},
+    tab_groups::{present, TabGroupPolicy},
     Layout, SdkError,
 };
 use serde::Deserialize;
@@ -124,19 +125,24 @@ impl RowRule {
 pub(crate) struct LayoutPayload {
     tab_height_px: u16,
     tab_gap_px: u16,
-    #[serde(default, deserialize_with = "present_policy")]
+    #[serde(default, deserialize_with = "present")]
     row_policy: Option<RowPolicy>,
+    #[serde(default, deserialize_with = "present")]
+    tab_group_policy: Option<TabGroupPolicy>,
 }
 
-fn present_policy<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<RowPolicy>, D::Error> {
-    RowPolicy::deserialize(d).map(Some)
+pub(crate) struct ValidatedLayout {
+    pub layout: Layout,
+    pub row_policy: Option<RowPolicy>,
+    pub tab_group_policy: Option<TabGroupPolicy>,
 }
 
 impl LayoutPayload {
     pub(crate) fn validate(
         self,
         rows_declared: bool,
-    ) -> Result<(Layout, Option<RowPolicy>), SdkError> {
+        tab_groups_declared: bool,
+    ) -> Result<ValidatedLayout, SdkError> {
         if !(28..=48).contains(&self.tab_height_px) || self.tab_gap_px > 8 {
             return Err(invalid("layout dimensions outside provisional mock bounds"));
         }
@@ -146,12 +152,21 @@ impl LayoutPayload {
             }
             policy.validate()?;
         }
-        Ok((
-            Layout {
+        if self.tab_group_policy.is_some() != tab_groups_declared {
+            return Err(invalid(
+                "tabGroupPolicy and ui.tab-groups must be declared together",
+            ));
+        }
+        if let Some(policy) = &self.tab_group_policy {
+            policy.validate()?;
+        }
+        Ok(ValidatedLayout {
+            layout: Layout {
                 tab_height_px: self.tab_height_px,
                 tab_gap_px: self.tab_gap_px,
             },
-            self.row_policy,
-        ))
+            row_policy: self.row_policy,
+            tab_group_policy: self.tab_group_policy,
+        })
     }
 }

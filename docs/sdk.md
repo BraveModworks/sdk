@@ -51,7 +51,7 @@ Strict schema: canonical ID, semver, bounded UTF-8 strings and files; reject unk
 | ui.layout.toolbar | offline host-owned toolbar spacing and padding policy (see declarative SDK) | No guest session, visibility, protected-control changes or native activation |
 | ui.theme | offline opaque chrome palette or author-defined palette presets bound to a choice setting, with contrast validation | Non-security region only; stock for forced colors, high contrast and private windows |
 | ui.events | subscribe to approved layout/selection events | Opaque IDs; no page content, URL, title or history |
-| tabs.group | request group/reorder/select action | Explicit grant; eligible handles and validated user interaction; native model owns state |
+| ui.tab-groups | [offline tab group policy](declarative-sdk.md#tab-group-interaction-policies) for grouping, drag, collapse, selection and appearance | Trusted observations and revision-bound decisions; live application requires a separate grant and verified host |
 | settings.local | scalar v1 (tabs) or grouped v2 (all six templates) preview preferences | Per-mod namespace; typed host policy presets in the mock and local preview manager; no arbitrary filesystem or native policy authority |
 | ui.command | offline allowlisted toolbar and chrome context-menu buttons; synthetic scoped typed intents | Host labels/icons and trusted gestures; no arbitrary execution or page data |
 | ui.sidebar | offline bounded literal-content sidebar with approved action buttons | Explicit open, free host slot, private-window refusal and no webviews or inputs |

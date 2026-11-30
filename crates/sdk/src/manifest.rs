@@ -141,6 +141,10 @@ fn validate_tabs(
     if rows_declared {
         expected.insert("ui.layout.rows");
     }
+    let tab_groups_declared = capabilities.contains(crate::tab_groups::CAPABILITY);
+    if tab_groups_declared {
+        expected.insert(crate::tab_groups::CAPABILITY);
+    }
     if capabilities.len() != m.capabilities.len() || capabilities != expected {
         return Err(invalid("unknown, duplicate or mismatched capability"));
     }
@@ -149,16 +153,17 @@ fn validate_tabs(
     }
     let settings = declared_settings(&m, settings)?;
     let payload: super::row_policy::LayoutPayload = parse(payload, "layout.json")?;
-    let (layout, row_policy) = payload.validate(rows_declared)?;
+    let validated = payload.validate(rows_declared, tab_groups_declared)?;
     Ok(ValidatedMod {
         id: m.id,
         name: m.name,
         capabilities: m.capabilities,
         version,
-        entry: ModEntry::Tabs(layout),
+        entry: ModEntry::Tabs(validated.layout),
         settings,
         rows_declared,
-        row_policy,
+        row_policy: validated.row_policy,
+        tab_group_policy: validated.tab_group_policy,
     })
 }
 
@@ -242,5 +247,6 @@ fn validate_host_policy(
         settings,
         rows_declared: false,
         row_policy: None,
+        tab_group_policy: None,
     })
 }
