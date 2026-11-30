@@ -37,4 +37,8 @@ Open a pull request here for SDK or authoring contract changes. Host consumers u
 
 ## Licensing
 
-Original SDK repository material uses the [MIT License](LICENSE). The SDK crate and CLI give you the choice of [MIT](crates/sdk/LICENSE-MIT) or [Apache-2.0](crates/sdk/LICENSE-APACHE). Preserve the [schema](schemas/LICENSE) and [example](examples/LICENSE) notices and any applicable third-party notices. BraveModworks and Brave marks remain with their respective holders.
+The repository's original tooling and other material use the [Apache License 2.0](LICENSE) where a component license does not apply. See [NOTICE](NOTICE) for project credit.
+
+- The SDK crate and CLI are available under [MIT](crates/sdk/LICENSE-MIT) or [Apache-2.0](crates/sdk/LICENSE-APACHE), at your option.
+- The author guides, [schemas](schemas/LICENSE), and [examples](examples/LICENSE) use MIT.
+- Preserve applicable third-party notices. BraveModworks and Brave marks remain with their respective holders.
