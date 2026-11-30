@@ -381,3 +381,26 @@ fn group_switching_collapse_activation_and_appearance_use_fresh_native_members()
     strip.single_selection = false;
     assert_eq!(policy.next_collapse(&strip), None);
 }
+
+#[test]
+fn drag_presentation_is_opt_in_and_reorder_animation_requires_reordering() {
+    let manifest = manifest(true).to_string();
+    let parse = |drag: Value| {
+        let mut payload = layout();
+        payload["tabGroupPolicy"]["drag"] = drag;
+        validate(manifest.as_bytes(), payload.to_string().as_bytes(), None)
+    };
+    let defaults = parse(json!({"dwellMs":250})).unwrap();
+    assert_eq!(
+        defaults.tab_group_policy().unwrap().drag_presentation(),
+        Default::default()
+    );
+    assert!(parse(json!({"dwellMs":250,"animateMemberReorder":true})).is_err());
+    let configured = parse(json!({
+        "dwellMs":250, "reorderMembers":true,
+        "holdOtherTabs":true, "animateMemberReorder":true
+    }))
+    .unwrap();
+    let presentation = configured.tab_group_policy().unwrap().drag_presentation();
+    assert!(presentation.hold_other_tabs && presentation.animate_member_reorder);
+}

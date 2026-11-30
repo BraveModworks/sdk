@@ -433,6 +433,8 @@ above by also declaring `ui.layout.rows`.
     "drag": {
       "dwellMs": 250,
       "reorderMembers": true,
+      "holdOtherTabs": true,
+      "animateMemberReorder": true,
       "unstackToPrimary": true,
       "dissolveUnnamedSingleton": true
     },
@@ -448,6 +450,11 @@ above by also declaring `ui.layout.rows`.
   Set `dwellMs` to an integer from 100 through 1000. Edge drops by ungrouped
   tabs retain native reorder. A grouped tab released over a group before the
   dwell completes stays in its original group.
+- `holdOtherTabs` keeps other tabs in place during an eligible drag and
+  applies reorder only on release. A drag that leaves the supported strip
+  returns control to the browser.
+- `animateMemberReorder` animates only the released member within its group.
+  It requires `reorderMembers`; the host respects the system motion preference.
 - `reorderMembers` allows before and after placement within the expanded
   group. `unstackToPrimary` allows dropping a member back to the primary row.
   With `dissolveUnnamedSingleton`, a transfer or removal may also dissolve an
