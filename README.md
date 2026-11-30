@@ -1,6 +1,6 @@
 # BraveModworks SDK
 
-Source workspace for the Rust `bms-sdk` library and `bms` command-line tools. Build and validate declarative mod bundles without installing or launching Brave. Native runtime and signed installation qualification are separate.
+Build and validate declarative mods without installing or launching Brave. The SDK provides the Rust `bms-sdk` library and `bms` command-line tools.
 
 ## Quick start
 
@@ -33,8 +33,8 @@ Windows and Linux SDK checks run on pull requests and `main`. Hosted validation 
 
 ## Source ownership and availability
 
-See [source snapshot](SOURCE-SNAPSHOT.md) for the imported source and ownership transition. Authoring contract changes use SDK pull requests. Host consumers update their pinned snapshot after review. The standalone package remains unpublished (`publish = false`).
+Open a pull request here for SDK or authoring contract changes. Host consumers update their pinned commit after review. See the [source snapshot](SOURCE-SNAPSHOT.md) for import provenance and [Security](SECURITY.md) for private vulnerability reporting.
 
 ## Licensing
 
-The SDK crate is dual licensed under [MIT](crates/sdk/LICENSE-MIT) or [Apache-2.0](crates/sdk/LICENSE-APACHE). The SDK schemas and original examples carry their own [MIT schema notice](schemas/LICENSE) and [example notice](examples/LICENSE). The [SDK overview](docs/sdk.md) and [declarative walkthrough](docs/declarative-sdk.md) use the [MIT terms](schemas/LICENSE). Other materials are retained privately pending provenance and licensing review; no blanket license is granted for the platform, trademarks or branding. BraveModworks is independent and unofficial.
+Original SDK repository material uses the [MIT License](LICENSE). The SDK crate and CLI give you the choice of [MIT](crates/sdk/LICENSE-MIT) or [Apache-2.0](crates/sdk/LICENSE-APACHE). Preserve the [schema](schemas/LICENSE) and [example](examples/LICENSE) notices and any applicable third-party notices. BraveModworks and Brave marks remain with their respective holders.
