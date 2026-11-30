@@ -375,3 +375,41 @@ Real browser semantics, native accessibility, conflict arbitration across
 capabilities, executable guests and signed installation remain gated on
 first-party tab-stack migration, independent broker/security review and
 package trust. Do not enable community code on the basis of mock results.
+
+## Author-defined row hook policies
+
+For a tab-strip mod that reacts to the active native group, request both
+`ui.layout.tabs` and `ui.layout.rows` in the manifest, then add a
+`rowPolicy` to the existing `layout.json`:
+
+```json
+{
+  "tabHeightPx": 32,
+  "tabGapPx": 2,
+  "rowPolicy": {
+    "version": 1,
+    "rules": [
+      { "group": "activeGroup", "minMembers": 2, "row": 1 }
+    ]
+  }
+}
+```
+
+Rules are evaluated in order for each movable visible tab; the first matching
+rule wins. An unmatched item stays on row zero. Selectors are `any`,
+`ungrouped`, `grouped`, `activeGroup` and `inactiveGroup`.
+`minMembers` counts visible group members (an ungrouped tab counts as one).
+The active group is the group of the active visible tab. Headers and fixed
+items stay on row zero, and a group with an immovable member stays on row zero.
+Use at most eight rules and rows 0 through 3. Occupied rows must be contiguous
+and the whole assignment must fit. Unavailable models, all-zero assignments,
+or a plan that cannot fit leave stock layout. No browser membership, tab
+identity, native address or executable code can be specified.
+
+The SDK validates the policy during lint, pack and verify. The Rust
+`ValidatedMod::row_policy` accessor and `RowPolicy::evaluate` consume the
+typed hook event and produce a revision-bound intent, or no intent for stock.
+The host must enforce grants, target lifetime and exclusive slot ownership.
+This is an offline author contract; real browser activation and event
+delivery are separately qualified. The existing static layout and bundle
+format remain valid without a policy.

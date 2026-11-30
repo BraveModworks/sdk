@@ -17,6 +17,55 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 8
+    },
+    "rowPolicy": {
+      "description": "Optional ordered semantic row hook rules. Requires ui.layout.rows in the manifest; host grants are separate.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "rules"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "group",
+              "minMembers",
+              "row"
+            ],
+            "properties": {
+              "group": {
+                "enum": [
+                  "any",
+                  "ungrouped",
+                  "grouped",
+                  "activeGroup",
+                  "inactiveGroup"
+                ]
+              },
+              "minMembers": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
