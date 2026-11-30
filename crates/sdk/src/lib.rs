@@ -39,6 +39,7 @@ use sidebar::SidebarPolicy;
 use theme::ThemePolicy;
 use theme_presets::ThemeDefinition;
 pub mod row_layout;
+pub mod row_policy;
 pub mod rows;
 pub mod toolbar;
 pub use mock::{MockHost, SettingValue};
@@ -89,6 +90,7 @@ pub struct ValidatedMod {
     entry: ModEntry,
     settings: ValidatedSettings,
     rows_declared: bool,
+    row_policy: Option<row_policy::RowPolicy>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -152,6 +154,11 @@ impl ValidatedMod {
     /// This is not a user grant or executable guest authorization.
     pub fn has_rows(&self) -> bool {
         self.rows_declared
+    }
+
+    /// Optional package-owned row policy. Declaration is not a grant.
+    pub fn row_policy(&self) -> Option<&row_policy::RowPolicy> {
+        self.row_policy.as_ref()
     }
 }
 

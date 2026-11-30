@@ -1,8 +1,8 @@
 //! Strict package identity, capability and payload consistency checks.
 use super::settings::{validate_settings, ValidatedSettings};
 use super::{
-    identifier, invalid, parse, CommandPolicy, FileChooserPolicy, Layout, ModEntry, PayloadKind,
-    SdkError, SidebarPolicy, ToolbarPolicy, ValidatedMod, SDK_VERSION,
+    identifier, invalid, parse, CommandPolicy, FileChooserPolicy, ModEntry, PayloadKind, SdkError,
+    SidebarPolicy, ToolbarPolicy, ValidatedMod, SDK_VERSION,
 };
 use semver::Version;
 use serde::Deserialize;
@@ -148,10 +148,8 @@ fn validate_tabs(
         return Err(invalid("only the exclusive tab-strip slot is supported"));
     }
     let settings = declared_settings(&m, settings)?;
-    let layout: Layout = parse(payload, "layout.json")?;
-    if !(28..=48).contains(&layout.tab_height_px) || layout.tab_gap_px > 8 {
-        return Err(invalid("layout dimensions outside provisional mock bounds"));
-    }
+    let payload: super::row_policy::LayoutPayload = parse(payload, "layout.json")?;
+    let (layout, row_policy) = payload.validate(rows_declared)?;
     Ok(ValidatedMod {
         id: m.id,
         name: m.name,
@@ -160,6 +158,7 @@ fn validate_tabs(
         entry: ModEntry::Tabs(layout),
         settings,
         rows_declared,
+        row_policy,
     })
 }
 
@@ -242,5 +241,6 @@ fn validate_host_policy(
         entry,
         settings,
         rows_declared: false,
+        row_policy: None,
     })
 }
