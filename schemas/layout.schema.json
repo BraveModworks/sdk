@@ -98,28 +98,60 @@
             },
             "dissolveUnnamedSingleton": {
               "type": "boolean"
+            },
+            "holdOtherTabs": {
+              "type": "boolean"
+            },
+            "animateMemberReorder": {
+              "type": "boolean"
             }
           },
-          "if": {
-            "required": [
-              "dissolveUnnamedSingleton"
-            ],
-            "properties": {
-              "dissolveUnnamedSingleton": {
-                "const": true
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "dissolveUnnamedSingleton"
+                ],
+                "properties": {
+                  "dissolveUnnamedSingleton": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "unstackToPrimary"
+                ],
+                "properties": {
+                  "unstackToPrimary": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "animateMemberReorder"
+                ],
+                "properties": {
+                  "animateMemberReorder": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "reorderMembers"
+                ],
+                "properties": {
+                  "reorderMembers": {
+                    "const": true
+                  }
+                }
               }
             }
-          },
-          "then": {
-            "required": [
-              "unstackToPrimary"
-            ],
-            "properties": {
-              "unstackToPrimary": {
-                "const": true
-              }
-            }
-          }
+          ]
         },
         "collapseInactive": {
           "type": "boolean"

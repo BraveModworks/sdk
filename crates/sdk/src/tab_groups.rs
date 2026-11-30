@@ -38,6 +38,17 @@ struct DragPolicy {
     unstack_to_primary: bool,
     #[serde(default)]
     dissolve_unnamed_singleton: bool,
+    #[serde(default)]
+    hold_other_tabs: bool,
+    #[serde(default)]
+    animate_member_reorder: bool,
+}
+
+/// Presentation preferences for a trusted host's active tab capture.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct DragPresentation {
+    pub hold_other_tabs: bool,
+    pub animate_member_reorder: bool,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -196,6 +207,7 @@ impl TabGroupPolicy {
             || self.drag.as_ref().is_some_and(|drag| {
                 !(100..=1000).contains(&drag.dwell_ms)
                     || (drag.dissolve_unnamed_singleton && !drag.unstack_to_primary)
+                    || (drag.animate_member_reorder && !drag.reorder_members)
             })
         {
             return Err(invalid("invalid tab group policy version or drag options"));
@@ -209,6 +221,17 @@ impl TabGroupPolicy {
             return Err(invalid("tab group policy must enable a feature"));
         }
         Ok(())
+    }
+
+    /// Keeps native presentation by default. The host applies these preferences
+    /// only for an eligible local drag and follows the system motion setting.
+    pub fn drag_presentation(&self) -> DragPresentation {
+        self.drag
+            .as_ref()
+            .map_or_else(DragPresentation::default, |drag| DragPresentation {
+                hold_other_tabs: drag.hold_other_tabs,
+                animate_member_reorder: drag.animate_member_reorder,
+            })
     }
 
     /// Apply at most one change before capturing the native model again.
