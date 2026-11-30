@@ -66,6 +66,151 @@
           }
         }
       }
+    },
+    "tabGroupPolicy": {
+      "description": "Optional tab group interaction policy. Requires ui.tab-groups in the manifest and a separate host grant.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "drag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dwellMs"
+          ],
+          "properties": {
+            "dwellMs": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 1000
+            },
+            "reorderMembers": {
+              "type": "boolean"
+            },
+            "unstackToPrimary": {
+              "type": "boolean"
+            },
+            "dissolveUnnamedSingleton": {
+              "type": "boolean"
+            }
+          },
+          "if": {
+            "required": [
+              "dissolveUnnamedSingleton"
+            ],
+            "properties": {
+              "dissolveUnnamedSingleton": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "unstackToPrimary"
+            ],
+            "properties": {
+              "unstackToPrimary": {
+                "const": true
+              }
+            }
+          }
+        },
+        "collapseInactive": {
+          "type": "boolean"
+        },
+        "restoreLastActive": {
+          "type": "boolean"
+        },
+        "ungroup": {
+          "type": "boolean"
+        },
+        "appearance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "memberCount": {
+              "type": "boolean"
+            },
+            "representative": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "drag"
+          ]
+        },
+        {
+          "required": [
+            "collapseInactive"
+          ],
+          "properties": {
+            "collapseInactive": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "restoreLastActive"
+          ],
+          "properties": {
+            "restoreLastActive": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "ungroup"
+          ],
+          "properties": {
+            "ungroup": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "appearance"
+          ],
+          "properties": {
+            "appearance": {
+              "anyOf": [
+                {
+                  "required": [
+                    "memberCount"
+                  ],
+                  "properties": {
+                    "memberCount": {
+                      "const": true
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "representative"
+                  ],
+                  "properties": {
+                    "representative": {
+                      "const": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

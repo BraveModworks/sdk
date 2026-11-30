@@ -413,3 +413,63 @@ The host must enforce grants, target lifetime and exclusive slot ownership.
 This is an offline author contract; real browser activation and event
 delivery are separately qualified. The existing static layout and bundle
 format remain valid without a policy.
+
+## Tab group interaction policies
+
+Add `ui.tab-groups` to a tab-strip manifest that declares `ui.layout.tabs`.
+Set `tabGroupPolicy` in `layout.json`. You can combine it with the row policy
+above by also declaring `ui.layout.rows`.
+
+```json
+{
+  "tabHeightPx": 32,
+  "tabGapPx": 2,
+  "rowPolicy": {
+    "version": 1,
+    "rules": [{ "group": "activeGroup", "minMembers": 2, "row": 1 }]
+  },
+  "tabGroupPolicy": {
+    "version": 1,
+    "drag": {
+      "dwellMs": 250,
+      "reorderMembers": true,
+      "unstackToPrimary": true,
+      "dissolveUnnamedSingleton": true
+    },
+    "collapseInactive": true,
+    "restoreLastActive": true,
+    "ungroup": true,
+    "appearance": { "memberCount": true, "representative": true }
+  }
+}
+```
+
+- `drag` enables center-dwell grouping and transfer to an existing group.
+  Set `dwellMs` to an integer from 100 through 1000. Edge drops by ungrouped
+  tabs retain native reorder. A grouped tab released over a group before the
+  dwell completes stays in its original group.
+- `reorderMembers` allows before and after placement within the expanded
+  group. `unstackToPrimary` allows dropping a member back to the primary row.
+  With `dissolveUnnamedSingleton`, a transfer or removal may also dissolve an
+  unnamed, unsaved group with one remaining member.
+- `collapseInactive` keeps inactive groups compact and expands the active
+  group before any further collapse. `restoreLastActive` selects the last
+  surviving active member on native header activation, or the first
+  surviving member. `ungroup` describes handling for a native Ungroup command.
+- `appearance.memberCount` requests the native member-count badge on an
+  unnamed, unsaved group header. `appearance.representative` requests that
+  header's outlined tab presentation with native color, title and icon.
+
+The boolean options default to false. Enable at least one feature. The SDK
+checks the policy during lint, pack and verify. The Rust
+`ValidatedMod::tab_group_policy` accessor exposes the validated policy for
+host integration. `GroupDrag` evaluates trusted hit-test samples. The policy
+also evaluates collapse, activation, ungroup and appearance on a current
+synthetic model of at most 128 tabs.
+
+A host must separately grant the capability in the exclusive tab-strip slot.
+It owns hit testing, gesture capture, native membership, header rendering and
+remembered selection within each strip lifetime. It must resolve current
+opaque IDs, reject stale revisions and cancel capture or restore stock on
+scope loss. The SDK provides offline decisions. Live Brave activation and
+isolated browser qualification are pending.

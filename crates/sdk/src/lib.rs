@@ -41,6 +41,7 @@ use theme_presets::ThemeDefinition;
 pub mod row_layout;
 pub mod row_policy;
 pub mod rows;
+pub mod tab_groups;
 pub mod toolbar;
 pub use mock::{MockHost, SettingValue};
 pub use package::{inspect_file, pack_directory, verify_package, write_package};
@@ -91,6 +92,7 @@ pub struct ValidatedMod {
     settings: ValidatedSettings,
     rows_declared: bool,
     row_policy: Option<row_policy::RowPolicy>,
+    tab_group_policy: Option<tab_groups::TabGroupPolicy>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -159,6 +161,11 @@ impl ValidatedMod {
     /// Optional package-owned row policy. Declaration is not a grant.
     pub fn row_policy(&self) -> Option<&row_policy::RowPolicy> {
         self.row_policy.as_ref()
+    }
+
+    /// Optional declarative tab group policy. Hosts check grants separately.
+    pub fn tab_group_policy(&self) -> Option<&tab_groups::TabGroupPolicy> {
+        self.tab_group_policy.as_ref()
     }
 }
 
