@@ -27,6 +27,8 @@ The example must pass validation and mock replay. The mock does not open a brows
 
 Start with the [declarative author walkthrough](docs/declarative-sdk.md) and [settings guide](docs/mod-settings/README.md).
 
+Tab-strip authors can also declare [row hook policies](docs/declarative-sdk.md#author-defined-row-hook-policies) and [tab group interaction policies](docs/declarative-sdk.md#tab-group-interaction-policies), including optional drag presentation. These policies are validated offline; native grants, compatibility and activation are separate host decisions.
+
 ## Continuous integration
 
 Windows and Linux SDK checks run on pull requests and `main`. Hosted validation covers offline authoring and uses only this repository.

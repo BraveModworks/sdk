@@ -24,7 +24,9 @@ Stable typed capabilities, semantic events and layout intents. No browser memory
     README.md            # optional
 
 Assets, subdirectories and executable guests are not accepted in the current
-package format. The following tab-layout manifest illustrates the contract:
+package format. The following tab-layout manifest uses a legacy fixture ID to
+illustrate the contract. Keep the stable repository-derived ID produced by
+`bms init` for new mods:
 
 ```json
 {
@@ -48,13 +50,15 @@ Strict schema: canonical ID, semver, bounded UTF-8 strings and files; reject unk
 | Capability | Offline or proposed operation | Restrictions |
 | --- | --- | --- |
 | ui.layout.tabs | claim tab-strip slot, request bounded height/spacing | No raw drawing or security UI overlays; validated sizes, native fallback |
+| ui.layout.rows | [offline author-defined row policy](declarative-sdk.md#author-defined-row-hook-policies) for semantic row hook events | Requires `ui.layout.tabs` and a separate grant; revision-bound intents and stock fallback |
 | ui.layout.toolbar | offline host-owned toolbar spacing and padding policy (see declarative SDK) | No guest session, visibility, protected-control changes or native activation |
 | ui.theme | offline opaque chrome palette or author-defined palette presets bound to a choice setting, with contrast validation | Non-security region only; stock for forced colors, high contrast and private windows |
-| ui.events | subscribe to approved layout/selection events | Opaque IDs; no page content, URL, title or history |
+| ui.events (proposed, not a manifest capability) | subscribe to approved layout/selection events | Opaque IDs; no page content, URL, title or history |
 | ui.tab-groups | [offline tab group policy](declarative-sdk.md#tab-group-interaction-policies) for grouping, drag, collapse, selection and appearance | Trusted observations and revision-bound decisions; live application requires a separate grant and verified host |
 | settings.local | scalar v1 (tabs) or grouped v2 (all six templates) preview preferences | Per-mod namespace; typed host policy presets in the mock and local preview manager; no arbitrary filesystem or native policy authority |
 | ui.command | offline allowlisted toolbar and chrome context-menu buttons; synthetic scoped typed intents | Host labels/icons and trusted gestures; no arbitrary execution or page data |
 | ui.sidebar | offline bounded literal-content sidebar with approved action buttons | Explicit open, free host slot, private-window refusal and no webviews or inputs |
+| ui.file-chooser | offline host-owned file suggestion policy | Explicit source selection; no direct access to file paths, files or clipboard |
 
 The five host-owned policies have distinct fixed payloads and exclusive slots.
 They accept optional grouped v2 preview settings with `settings.local`, including [localized presentation text](mod-settings/README.md#localize-a-mods-settings); the
