@@ -31,6 +31,33 @@
     }
   },
   "$defs": {
+    "tabLayoutCapabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["settings.local", "ui.layout.tabs"]
+      },
+      "contains": {
+        "const": "ui.layout.tabs"
+      }
+    },
+    "tabGroupCapabilities": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["ui.layout.rows", "ui.layout.tabs", "ui.tab-groups"]
+      }
+    },
+    "reviewedTabCapabilities": {
+      "oneOf": [
+        {"$ref": "#/$defs/tabLayoutCapabilities"},
+        {"const": ["ui.layout.rows", "ui.layout.tabs", "ui.tab-groups"]}
+      ]
+    },
     "review": {
       "type": "object",
       "additionalProperties": false,
@@ -107,21 +134,7 @@
         },
         "approvedCapabilities": {
           "oneOf": [
-            {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 2,
-              "uniqueItems": true,
-              "items": {
-                "enum": [
-                  "settings.local",
-                  "ui.layout.tabs"
-                ]
-              },
-              "contains": {
-                "const": "ui.layout.tabs"
-              }
-            },
+            {"$ref": "#/$defs/reviewedTabCapabilities"},
             {
               "const": [
                 "ui.file-chooser"
@@ -160,19 +173,7 @@
           "else": {
             "properties": {
               "approvedCapabilities": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 2,
-                "uniqueItems": true,
-                "items": {
-                  "enum": [
-                    "settings.local",
-                    "ui.layout.tabs"
-                  ]
-                },
-                "contains": {
-                  "const": "ui.layout.tabs"
-                }
+                "$ref": "#/$defs/reviewedTabCapabilities"
               }
             }
           }
@@ -258,16 +259,10 @@
                           }
                         },
                         "capabilities": {
-                          "maxItems": 2,
-                          "items": {
-                            "enum": [
-                              "ui.layout.tabs",
-                              "settings.local"
-                            ]
-                          },
-                          "contains": {
-                            "const": "ui.layout.tabs"
-                          }
+                          "oneOf": [
+                            {"$ref": "#/$defs/tabLayoutCapabilities"},
+                            {"$ref": "#/$defs/tabGroupCapabilities"}
+                          ]
                         },
                         "slots": {
                           "items": {
@@ -277,6 +272,17 @@
                               }
                             }
                           }
+                        }
+                      },
+                      "if": {
+                        "properties": {
+                          "capabilities": {"$ref": "#/$defs/tabGroupCapabilities"}
+                        }
+                      },
+                      "then": {
+                        "not": {"required": ["settingsSchema"]},
+                        "properties": {
+                          "slots": {"const": [{"id": "tab-strip", "mode": "exclusive"}]}
                         }
                       }
                     },
