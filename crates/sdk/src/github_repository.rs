@@ -1,5 +1,5 @@
 //! Author-only public GitHub lookup. Validation and the mock host stay offline.
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{
     fmt,
     io::Read,
@@ -38,7 +38,9 @@ impl RepositoryError {
 impl fmt::Display for RepositoryError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Self::InvalidUrl => "Enter a GitHub repository URL: https://github.com/owner/repo",
+            Self::InvalidUrl => {
+                "Enter a GitHub repository: https://github.com/owner/repo or owner/repo"
+            }
             Self::HttpUnavailable => "The operating system's curl HTTPS client is unavailable",
             Self::NotPublic => "Use an existing public GitHub repository",
             Self::RequestLimited => "GitHub refused or rate-limited the request; try again later",
@@ -56,9 +58,25 @@ pub struct ResolvedRepository {
     private: bool,
 }
 
+/// Public repository metadata for author tooling, not a catalog review or grant.
+#[derive(Debug, Serialize)]
+pub struct RepositoryIdentity<'a> {
+    repository_full_name: &'a str,
+    repository_id: u64,
+    package_id: String,
+}
+
 impl ResolvedRepository {
     pub fn package_id(&self) -> String {
         format!("{PREFIX}r{}", self.id)
+    }
+
+    pub fn identity(&self) -> RepositoryIdentity<'_> {
+        RepositoryIdentity {
+            repository_full_name: &self.full_name,
+            repository_id: self.id,
+            package_id: self.package_id(),
+        }
     }
 
     /// Prefix avoids Windows device names, even for a repository named CON.
@@ -79,10 +97,17 @@ pub fn matches_repository_id(package_id: &str, repository_id: u64) -> bool {
             && package_id == format!("{PREFIX}r{repository_id}"))
 }
 
-fn parse_url(url: &str) -> Result<&str, RepositoryError> {
-    let value = url
-        .strip_prefix("https://github.com/")
-        .ok_or(RepositoryError::InvalidUrl)?;
+/// New starter projects require the canonical numeric repository identity.
+/// This checks syntax only; catalog review independently verifies the binding.
+pub(crate) fn is_canonical_package_id(package_id: &str) -> bool {
+    package_id
+        .strip_prefix("github.repository.r")
+        .and_then(|digits| digits.parse::<u64>().ok())
+        .is_some_and(|id| matches_repository_id(package_id, id))
+}
+
+fn parse_repository(input: &str) -> Result<&str, RepositoryError> {
+    let value = input.strip_prefix("https://github.com/").unwrap_or(input);
     let value = value.strip_suffix('/').unwrap_or(value);
     let value = value.strip_suffix(".git").unwrap_or(value);
     let (owner, name) = value.split_once('/').ok_or(RepositoryError::InvalidUrl)?;
@@ -237,8 +262,8 @@ fn run_lookup(path: PathBuf, repository: &str) -> Result<Vec<u8>, RepositoryErro
 
 /// Explicit developer operation only. Public HTTPS metadata; no GitHub
 /// account, token, CLI login or browser-profile access is required.
-pub fn resolve(url: &str) -> Result<ResolvedRepository, RepositoryError> {
-    let repository = parse_url(url)?;
+pub fn resolve(input: &str) -> Result<ResolvedRepository, RepositoryError> {
+    let repository = parse_repository(input)?;
     let output = run_lookup(system_http_client()?, repository)?;
     parse_http_output(repository, &output)
 }

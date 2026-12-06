@@ -85,11 +85,14 @@ Standard error codes: PERMISSION_DENIED, UNSUPPORTED_BUILD, INVALID_HANDLE, STAL
 
 See the [offline author walkthrough](declarative-sdk.md) for implemented lint,
 mock testing, packing and structural verification commands. Init now creates
-validated local starter projects. Substitute the current URL of your public
-GitHub repository. No GitHub CLI or account authentication is required.
+validated local starter projects. Substitute the current URL or `owner/repo`
+of your public GitHub repository. No GitHub CLI or account authentication is required.
 See the offline author walkthrough for the system HTTPS client requirement.
 The SDK generates the internal package ID from the immutable GitHub repository
-ID. Existing package IDs remain supported. Native dev mode remains a proposal. Unsigned developer bundles never authorize installation.
+ID. New starter projects require a repository-derived identity. Existing legacy
+package IDs remain supported by offline validation and packing.
+Use `bms repository-id <owner/repo>` to retrieve the identity as JSON without
+creating a project. Native dev mode remains a proposal. Unsigned developer bundles never authorize installation.
 The mock replays synthetic lifecycle/settings fixtures without browser data.
 The proposed native `dev` command is not implemented.
 

@@ -7,8 +7,9 @@ fn only_repository_root_urls_are_allowed() {
         "https://github.com/Owner/my-mod.git",
         "https://github.com/Owner/my.mod/",
     ] {
-        assert!(parse_url(valid).is_ok(), "{valid}");
+        assert!(parse_repository(valid).is_ok(), "{valid}");
     }
+    assert_eq!(parse_repository("Owner/my_mod"), Ok("Owner/my_mod"));
     for invalid in [
         "http://github.com/a/b",
         "https://github.com.evil.test/a/b",
@@ -22,9 +23,14 @@ fn only_repository_root_urls_are_allowed() {
         "https://github.com/a/b.",
         "https://github.com/-a/b",
         "https://github.com/a--b/c",
+        "org.example.mod",
+        "github.repository.r123",
+        "owner/repo/extra",
+        "owner/../repo",
+        "github.com/owner/repo",
     ] {
         assert_eq!(
-            parse_url(invalid),
+            parse_repository(invalid),
             Err(RepositoryError::InvalidUrl),
             "{invalid}"
         );
@@ -46,6 +52,14 @@ fn numeric_identity_is_stable_across_repository_renames() {
     assert_eq!(before.package_id(), "github.repository.r123");
     assert_eq!(before.package_id(), after.package_id());
     assert_eq!(after.folder_name(), "mod-new-name");
+    assert_eq!(
+        serde_json::to_value(after.identity()).unwrap(),
+        serde_json::json!({
+            "repository_full_name": "Owner/new-name",
+            "repository_id": 123,
+            "package_id": "github.repository.r123",
+        })
+    );
 }
 
 #[test]
@@ -67,6 +81,28 @@ fn refuses_bad_identity_and_checks_review_binding() {
     assert!(!matches_repository_id("github.repository.r123", 124));
     assert!(!matches_repository_id("github.repository.r0123", 123));
     assert!(matches_repository_id("org.example.legacy", 123));
+}
+
+#[test]
+fn new_author_identity_requires_canonical_positive_numeric_id() {
+    for valid in [
+        "github.repository.r1",
+        "github.repository.r9007199254740991",
+    ] {
+        assert!(is_canonical_package_id(valid), "{valid}");
+    }
+    for invalid in [
+        "org.example.mod",
+        "github.repository.r",
+        "github.repository.r0",
+        "github.repository.r0123",
+        "github.repository.r+123",
+        "github.repository.r123x",
+        "github.repository.r9007199254740992",
+        "github.repository.r18446744073709551616",
+    ] {
+        assert!(!is_canonical_package_id(invalid), "{invalid}");
+    }
 }
 
 #[test]
@@ -102,7 +138,7 @@ fn request_uses_fixed_https_origin_and_no_author_credentials() {
     } else {
         PathBuf::from("/usr/bin/curl")
     };
-    let command = lookup_command(&path, parse_url("https://github.com/a/b").unwrap());
+    let command = lookup_command(&path, parse_repository("https://github.com/a/b").unwrap());
     let args: Vec<_> = command
         .get_args()
         .map(|arg| arg.to_str().unwrap())
