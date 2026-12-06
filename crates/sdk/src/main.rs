@@ -15,8 +15,13 @@ fn run(args: &[std::ffi::OsString]) -> Result<(), String> {
         }
     }
     match args {
-        [command, kind, dir, id, name, license] if command == "init" => {
-            init_project(kind, dir, id, name, license)
+        [command, kind, dir, repository, name, license] if command == "init" => {
+            init_project(kind, dir, repository, name, license)
+        }
+        [command, input] if command == "repository-id" => {
+            let repository = resolve_repository(input)?;
+            println!("{}", serde_json::to_string(&repository.identity()).map_err(|e| e.to_string())?);
+            Ok(())
         }
         [command, input] if command == "settings-lint" => {
             let schema = bms_sdk::form_settings::read_form_schema(Path::new(input))
@@ -65,15 +70,22 @@ fn run(args: &[std::ffi::OsString]) -> Result<(), String> {
             test_mock(dirs)
         }
         _ => Err(
-            "Usage: bms init <template> <new-directory> <repository-url|legacy-id> <name> <license> | bms lint <directory> | bms settings-lint <schema.json> | bms test --host mock <directory> [directory ...] | bms test --host mock <directory> --scenario <fixture.json> | bms pack <directory> <new-output.bmsdev> | bms verify <bundle.bmsdev> | bms inspect <bundle.bmsdev> | bms <chooser-policy|toolbar-policy|theme-policy|commands-policy|sidebar-policy> <bundle.bmsdev>".into(),
+            "Usage: bms init <template> <new-directory> <repository-url|owner/repo> <name> <license> | bms repository-id <repository-url|owner/repo> | bms lint <directory> | bms settings-lint <schema.json> | bms test --host mock <directory> [directory ...] | bms test --host mock <directory> --scenario <fixture.json> | bms pack <directory> <new-output.bmsdev> | bms verify <bundle.bmsdev> | bms inspect <bundle.bmsdev> | bms <chooser-policy|toolbar-policy|theme-policy|commands-policy|sidebar-policy> <bundle.bmsdev>".into(),
         ),
     }
+}
+
+fn resolve_repository(
+    input: &std::ffi::OsStr,
+) -> Result<bms_sdk::github_repository::ResolvedRepository, String> {
+    let input = input.to_str().ok_or("expected UTF-8 repository")?;
+    bms_sdk::github_repository::resolve(input).map_err(|e| e.to_string())
 }
 
 fn init_project(
     kind: &std::ffi::OsStr,
     dir: &std::ffi::OsStr,
-    id: &std::ffi::OsStr,
+    repository: &std::ffi::OsStr,
     name: &std::ffi::OsStr,
     license: &std::ffi::OsStr,
 ) -> Result<(), String> {
@@ -82,31 +94,22 @@ fn init_project(
             .to_str()
             .ok_or_else(|| "expected UTF-8 project metadata".into())
     }
-    let identity = text(id)?;
-    let id = if identity.starts_with("https://") {
-        bms_sdk::github_repository::resolve(identity)
-            .map_err(|e| e.to_string())?
-            .package_id()
-    } else {
-        identity.to_owned()
-    };
-    let spec = ProjectSpec {
-        kind: text(kind)?
-            .parse::<bms_sdk::project::ProjectKind>()
-            .map_err(|e| e.to_string())?,
-        id,
-        name: text(name)?.into(),
-        version: "0.1.0".into(),
-        license: text(license)?.into(),
-    };
+    let kind = text(kind)?
+        .parse::<bms_sdk::project::ProjectKind>()
+        .map_err(|e| e.to_string())?;
+    let resolved = resolve_repository(repository)?;
+    let spec = ProjectSpec::for_repository(
+        kind,
+        &resolved,
+        text(name)?.into(),
+        "0.1.0".into(),
+        text(license)?.into(),
+    );
     let root = env::current_dir()
         .map_err(|_| "cannot resolve current directory")?
         .join(dir);
     let package = create_project(&root, &spec).map_err(|e| e.to_string())?;
-    println!(
-        "Created local author project: {} (unsigned; offline only)",
-        package.id()
-    );
+    println!("Created local author project: {} (unsigned)", package.id());
     Ok(())
 }
 

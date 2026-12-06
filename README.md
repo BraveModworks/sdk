@@ -15,6 +15,11 @@ cargo test --locked -p bms-sdk
 
 The example must pass validation and mock replay. The mock does not open a browser profile, access files or clipboard through a browser, or confer native permissions.
 
+For new mods, create a public GitHub repository first and run
+`bms init <template> <new-directory> <repository-url|owner/repo> <name> <license>`.
+The SDK derives the stable package ID from GitHub. Existing legacy projects
+can still be validated and packed offline.
+
 ## Repository layout
 
 | Path | Purpose |

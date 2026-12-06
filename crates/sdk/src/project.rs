@@ -1,6 +1,8 @@
 //! Local author project creation. No installer, browser access, or signing.
 use super::{
-    invalid, is_link, load_directory, validate_entry, PayloadKind, SdkError, ValidatedMod, MAX_JSON,
+    github_repository::{is_canonical_package_id, ResolvedRepository},
+    invalid, is_link, load_directory, validate_entry, PayloadKind, SdkError, ValidatedMod,
+    MAX_JSON,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -96,7 +98,7 @@ impl FromStr for ProjectKind {
     }
 }
 
-/// Author-supplied identity and license declaration, not a catalog approval.
+/// Repository-derived identity and author license declaration, not a catalog approval.
 /// No path, arbitrary capability, executable source or signing key is accepted.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,6 +110,25 @@ pub struct ProjectSpec {
     pub license: String,
 }
 
+impl ProjectSpec {
+    /// Build author metadata from a public repository resolved by the SDK.
+    pub fn for_repository(
+        kind: ProjectKind,
+        repository: &ResolvedRepository,
+        name: String,
+        version: String,
+        license: String,
+    ) -> Self {
+        Self {
+            kind,
+            id: repository.package_id(),
+            name,
+            version,
+            license,
+        }
+    }
+}
+
 fn json_bytes(value: &Value) -> Result<Vec<u8>, SdkError> {
     let mut bytes =
         serde_json::to_vec_pretty(value).map_err(|_| invalid("cannot serialize starter JSON"))?;
@@ -116,6 +137,11 @@ fn json_bytes(value: &Value) -> Result<Vec<u8>, SdkError> {
 }
 
 fn starter(spec: &ProjectSpec) -> Result<(Vec<u8>, Vec<u8>), SdkError> {
+    if !is_canonical_package_id(&spec.id) {
+        return Err(invalid(
+            "new projects require a canonical GitHub repository ID",
+        ));
+    }
     // Bound the serialization input; the existing manifest validator applies
     // the authoritative, narrower per-field and cross-file rules.
     if [&spec.id, &spec.name, &spec.version, &spec.license]
@@ -182,6 +208,9 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), SdkError> {
 /// existing data. On I/O failure leave the partial directory for inspection;
 /// the manifest is written last. This is local author tooling, not a hostile
 /// concurrent filesystem boundary. The trusted host chooses the destination.
+/// Resolve the public repository and use `ProjectSpec::for_repository` for new
+/// authoring. Pre-resolved IDs are accepted for offline callers and synthetic
+/// tests; the ID is checked for canonical syntax, not repository ownership.
 pub fn create_project(root: &Path, spec: &ProjectSpec) -> Result<ValidatedMod, SdkError> {
     let (manifest, payload) = starter(spec)?;
     validate_destination(root)?;

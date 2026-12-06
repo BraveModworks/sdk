@@ -27,13 +27,13 @@ starts Brave, opens a profile or invokes native operations.
 
 The SDK's `project::create_project` API and `bms init` command generate a
 validated manifest and one fixed declarative payload in a **new** directory.
-Create a public GitHub repository first. Use its current URL in place of the
-example below. No GitHub CLI or GitHub sign-in is required. The lookup uses
+Create a public GitHub repository first. Use its current URL or `owner/repo`
+in place of the example below. No GitHub CLI or GitHub sign-in is required. The lookup uses
 GitHub's anonymous HTTPS API and the operating system's curl client (included
 with current Windows; available as a standard system package on other SDK
 platforms). Private or missing repositories are rejected. If GitHub limits
-requests, retry later. Only this explicit initialization lookup contacts
-GitHub; lint, mock tests, pack and verify remain offline.
+requests, retry later. Only the explicit repository lookup in `init` or
+`repository-id` contacts GitHub; lint, mock tests, pack and verify remain offline.
 
 ```sh
 cargo run --locked -p bms-sdk -- init tab-strip my-mod "https://github.com/<owner>/<repo>" "My mod" MIT
@@ -49,10 +49,31 @@ The CLI starts at version 0.1.0; the typed API accepts the author's version.
 The generated internal ID is `github.repository.r` followed by the immutable
 numeric GitHub repository ID. Renaming the repository does not change this ID;
 use its current URL for a new lookup. No domain name or website is needed.
-The existing legacy-ID argument and typed API remain supported for offline
-projects and existing mods. Keep the generated manifest ID unchanged and use
-the reviewed repository in `listing.json` when submitting the mod. Catalog
-review independently binds generated IDs to the verified repository ID.
+New projects cannot use a custom reverse-DNS ID or a manually entered numeric
+package ID in `bms init`. For typed authoring, resolve the repository with
+`github_repository::resolve` and construct a `ProjectSpec::for_repository`.
+`create_project` accepts a previously resolved canonical package ID for
+offline callers and synthetic fixtures, but rejects legacy and malformed
+IDs. This check is syntactic; it does not establish repository ownership.
+Existing projects with legacy IDs can still be validated, edited and packed
+offline. Keep existing manifest IDs unchanged and use the reviewed repository
+in `listing.json` when submitting a mod. Catalog review independently binds
+generated IDs to the verified repository ID.
+
+To obtain the same repository identity for authoring automation without
+creating files, run:
+
+```sh
+bms repository-id <owner/repo>
+```
+
+For example, the following synthetic JSON illustrates the output shape:
+
+```json
+{"repository_full_name":"owner/repo","repository_id":123,"package_id":"github.repository.r123"}
+```
+
+This is public repository metadata, not proof of ownership or authorization.
 No free-form capability or executable template is accepted. A blank draft
 must select a supported payload before it can become a valid package.
 

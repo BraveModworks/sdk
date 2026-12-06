@@ -37,7 +37,7 @@ impl Drop for Fixture {
 fn spec(kind: ProjectKind) -> ProjectSpec {
     ProjectSpec {
         kind,
-        id: "org.example.author-project".into(),
+        id: "github.repository.r123456".into(),
         name: "Author project".into(),
         version: "0.1.0".into(),
         license: "MIT".into(),
@@ -100,9 +100,18 @@ fn invalid_metadata_and_unsupported_paths_do_not_create_projects() {
     let fixture = Fixture::new();
     let root = fixture.0.join("project");
     let mut input = spec(ProjectKind::TabStrip);
-    input.id = "../wrong".into();
-    assert!(create_project(&root, &input).is_err());
-    assert!(!root.exists());
+    for id in [
+        "../wrong",
+        "org.example.author-project",
+        "github.repository.r0",
+        "github.repository.r0123",
+        "github.repository.r123x",
+        "github.repository.r9007199254740992",
+    ] {
+        input.id = id.into();
+        assert!(create_project(&root, &input).is_err(), "{id}");
+        assert!(!root.exists());
+    }
     input = spec(ProjectKind::Theme);
     input.version = "0.1.0-alpha".into();
     assert!(create_project(&root, &input).is_err());
@@ -148,18 +157,30 @@ fn refuses_linked_parent_without_writing_through_it() {
 }
 
 #[test]
-fn init_cli_runs_existing_lint_pack_and_verify_workflow() {
+fn cli_rejects_manual_identity_and_preserves_offline_pack_workflow() {
     let fixture = Fixture::new();
     let root = fixture.0.join("new project");
     let output = fixture.0.join("mod.bmsdev");
     let cli = env!("CARGO_BIN_EXE_bms");
-    assert!(Command::new(cli)
-        .args(["init", "toolbar"])
-        .arg(&root)
-        .args(["org.example.cli-project", "CLI project", "MIT"])
-        .status()
-        .unwrap()
-        .success());
+    for id in ["org.example.cli-project", "github.repository.r123456"] {
+        let init = Command::new(cli)
+            .args(["init", "toolbar"])
+            .arg(&root)
+            .args([id, "CLI project", "MIT"])
+            .output()
+            .unwrap();
+        assert!(!init.status.success());
+        assert!(String::from_utf8_lossy(&init.stderr).contains("GitHub repository"));
+        assert!(!root.exists());
+        let lookup = Command::new(cli)
+            .args(["repository-id", id])
+            .output()
+            .unwrap();
+        assert!(!lookup.status.success());
+        assert!(lookup.stdout.is_empty());
+    }
+    // Synthetic resolved identity: no network dependency in this fixture.
+    create_project(&root, &spec(ProjectKind::Toolbar)).unwrap();
     assert!(Command::new(cli)
         .arg("lint")
         .arg(&root)
@@ -181,7 +202,39 @@ fn init_cli_runs_existing_lint_pack_and_verify_workflow() {
         .success());
     assert_eq!(
         verify_package(&fs::read(output).unwrap()).unwrap().id(),
-        "org.example.cli-project"
+        "github.repository.r123456"
+    );
+}
+
+#[test]
+fn legacy_existing_project_still_lints_and_packs_offline() {
+    let fixture = Fixture::new();
+    let root = fixture.0.join("legacy-project");
+    let output = fixture.0.join("legacy.bmsdev");
+    let example = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/compact-layout");
+    fs::create_dir(&root).unwrap();
+    for name in ["manifest.json", "layout.json", "settings.schema.json"] {
+        fs::copy(example.join(name), root.join(name)).unwrap();
+    }
+    let cli = env!("CARGO_BIN_EXE_bms");
+    assert!(Command::new(cli)
+        .arg("lint")
+        .arg(&root)
+        .status()
+        .unwrap()
+        .success());
+    assert!(Command::new(cli)
+        .arg("pack")
+        .arg(&root)
+        .arg(&output)
+        .status()
+        .unwrap()
+        .success());
+    let packed = fs::read(output).unwrap();
+    assert_eq!(packed, pack_directory(&root).unwrap());
+    assert_eq!(
+        verify_package(&packed).unwrap().id(),
+        "org.example.compact-layout"
     );
 }
 
@@ -193,7 +246,7 @@ fn studio_round_trip_validates_edits_and_exports_the_exact_bundle() {
         &root,
         &ProjectSpec {
             kind: ProjectKind::TabStrip,
-            id: "org.example.editor".into(),
+            id: "github.repository.r123456".into(),
             name: "Starter project".into(),
             version: "0.1.0".into(),
             license: "MIT".into(),
