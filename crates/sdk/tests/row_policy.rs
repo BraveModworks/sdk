@@ -146,3 +146,77 @@ fn declaration_and_strict_bounds_are_mandatory() {
         assert!(package(bad, true).is_err());
     }
 }
+
+#[test]
+fn high_tab_count_compressed_layout_keeps_bounds_and_order() {
+    use bms_sdk::row_layout::{plan_rows, plan_rows_compressed, RowIntent, RowItem};
+
+    let package = package(
+        policy(json!([{"group":"activeGroup","minMembers":2,"row":1}])),
+        true,
+    )
+    .unwrap();
+    let rule = package.row_policy().unwrap();
+
+    // 1 header + 300 active-group tabs + 200 ungrouped tabs = 501 visible items.
+    let mut items = Vec::with_capacity(501);
+    items.push(RowMember(96, 96, PRIMARY_ONLY | GROUP_HEADER, 1));
+    for i in 0..300 {
+        items.push(RowMember(200, 32, if i == 0 { ACTIVE } else { 0 }, 1));
+    }
+    for _ in 0..200 {
+        items.push(RowMember(200, 32, 0, 0));
+    }
+    let crowded = RowModel {
+        width_px: 1280,
+        height_px: 34,
+        gap_px: 0,
+        row_gap_px: 0,
+        items,
+    };
+    assert!(crowded.valid());
+    // Strict non-overlapping mode refuses because 300*32 > 1280.
+    assert_eq!(rule.evaluate(&event(crowded.clone(), 1)), Ok(None));
+    // Compressed overlap mode accepts and places the 300 active-group tabs on row 1.
+    let intent = rule
+        .evaluate_compressed(&event(crowded.clone(), 1))
+        .unwrap()
+        .unwrap();
+    assert_eq!(intent.rows[0], 0);
+    assert!(intent.rows[1..=300].iter().all(|&r| r == 1));
+    assert!(intent.rows[301..].iter().all(|&r| r == 0));
+
+    let row_intent = RowIntent {
+        width_px: crowded.width_px,
+        height_px: crowded.height_px,
+        gap_px: crowded.gap_px,
+        row_gap_px: crowded.row_gap_px,
+        row_count: 2,
+        items: crowded
+            .items
+            .iter()
+            .zip(&intent.rows)
+            .enumerate()
+            .map(|(i, (m, &row))| RowItem {
+                id: i as u32 + 1,
+                row,
+                preferred_width_px: m.0,
+                min_width_px: m.1,
+            })
+            .collect(),
+    };
+    assert!(plan_rows(&row_intent).is_err());
+    let plan = plan_rows_compressed(&row_intent).unwrap();
+    assert_eq!(plan.height_px, 68);
+    for row in 0..=1u8 {
+        let row_rects: Vec<_> = plan.placements.iter().filter(|p| p.row == row).collect();
+        assert_eq!(row_rects[0].x, 0);
+        for pair in row_rects.windows(2) {
+            assert!(pair[1].x >= pair[0].x);
+            assert!(pair[1].x <= pair[0].x + pair[0].width);
+        }
+        for rect in &row_rects {
+            assert!(u32::from(rect.x) + u32::from(rect.width) <= u32::from(crowded.width_px));
+        }
+    }
+}

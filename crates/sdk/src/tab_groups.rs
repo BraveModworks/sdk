@@ -8,7 +8,7 @@ mod drag;
 pub use drag::{DragFeedback, DragHit, DragSample, DropEdge, DropTarget, GroupDrag, GroupDrop};
 
 pub const CAPABILITY: &str = "ui.tab-groups";
-pub const MAX_TABS: usize = 128;
+pub const MAX_TABS: usize = 512;
 pub type TabId = NonZeroU32;
 pub type GroupId = NonZeroU32;
 
@@ -307,7 +307,7 @@ impl TabGroupPolicy {
         let member_count = self
             .appearance
             .member_count
-            .then(|| model.members(group.id).count() as u8);
+            .then(|| u8::try_from(model.members(group.id).count()).unwrap_or(u8::MAX));
         let representative = if self.appearance.representative {
             model.representative(group.id, last_active)
         } else {

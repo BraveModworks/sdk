@@ -404,3 +404,42 @@ fn drag_presentation_is_opt_in_and_reorder_animation_requires_reordering() {
     let presentation = configured.tab_group_policy().unwrap().drag_presentation();
     assert!(presentation.hold_other_tabs && presentation.animate_member_reorder);
 }
+
+#[test]
+fn large_tab_strip_up_to_512_tabs_and_saturated_group_count() {
+    let policy = policy();
+    let mut tabs = Vec::with_capacity(512);
+    for i in 1..=300u32 {
+        tabs.push(Tab {
+            id: id(i),
+            group: Some(id(1)),
+            pinned: false,
+            split: false,
+        });
+    }
+    for i in 301..=512u32 {
+        tabs.push(Tab {
+            id: id(i),
+            group: None,
+            pinned: false,
+            split: false,
+        });
+    }
+    let large = TabGroupModel {
+        revision: 1,
+        active: id(1),
+        tabs,
+        groups: vec![Group {
+            id: id(1),
+            collapsed: false,
+            named: false,
+            saved: false,
+        }],
+        single_selection: true,
+        editable: true,
+    };
+    assert!(large.valid());
+    let appearance = policy.appearance(&large, id(1), Some(id(250))).unwrap();
+    assert_eq!(appearance.representative, Some(id(250)));
+    assert_eq!(appearance.member_count, Some(u8::MAX));
+}
