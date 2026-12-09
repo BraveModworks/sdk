@@ -85,6 +85,14 @@ impl FormSchema {
         self.fields.get(key)?.show_if.as_deref()
     }
 
+    /// Inclusive bounds for an exact integer `number` setting.
+    pub fn integer_bounds(&self, key: &str) -> Option<(i64, i64)> {
+        match &self.fields.get(key)?.rule {
+            Rule::Grid(grid) => grid.integer_bounds(),
+            _ => None,
+        }
+    }
+
     /// Validate offline preview data without access to installed fonts.
     /// This never authorizes applying a value to Brave.
     pub fn normalize_preview_value(&self, key: &str, value: &Value) -> Result<Value, SdkError> {

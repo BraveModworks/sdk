@@ -177,7 +177,7 @@
     },
     {
       "path": "schemas/layout.schema.json",
-      "sha256": "80487d435a6fc38041028ec8df461e607c209dd05fe02688fb3e801d46ce2d89"
+      "sha256": "de0f8e89610185fe776dab60c63171a403c937da8e129f91a33e32ea9be35c8d"
     },
     {
       "path": "schemas/manifest.schema.json",
@@ -218,7 +218,7 @@
   },
   "schemaVersion": 1,
   "sdkVersion": "0.1.0",
-  "sourceFingerprint": "282b268e96ae11949b411b49f4d1f55d776e5f9f489ff48ad9ae4295ae872063",
+  "sourceFingerprint": "b47f7b21d9efe3c72c3f044184b2026d3b76e74f5ea91a4cdd632b194c7627d5",
   "templates": [
     {
       "capability": "ui.layout.tabs",
