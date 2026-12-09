@@ -404,3 +404,175 @@ fn drag_presentation_is_opt_in_and_reorder_animation_requires_reordering() {
     let presentation = configured.tab_group_policy().unwrap().drag_presentation();
     assert!(presentation.hold_other_tabs && presentation.animate_member_reorder);
 }
+
+#[test]
+fn large_tab_strip_up_to_512_tabs_and_saturated_group_count() {
+    let policy = policy();
+    let mut tabs = Vec::with_capacity(512);
+    for i in 1..=300u32 {
+        tabs.push(Tab {
+            id: id(i),
+            group: Some(id(1)),
+            pinned: false,
+            split: false,
+        });
+    }
+    for i in 301..=512u32 {
+        tabs.push(Tab {
+            id: id(i),
+            group: None,
+            pinned: false,
+            split: false,
+        });
+    }
+    let large = TabGroupModel {
+        revision: 1,
+        active: id(1),
+        tabs,
+        groups: vec![Group {
+            id: id(1),
+            collapsed: false,
+            named: false,
+            saved: false,
+        }],
+        single_selection: true,
+        editable: true,
+    };
+    assert!(large.valid());
+    let appearance = policy.appearance(&large, id(1), Some(id(250))).unwrap();
+    assert_eq!(appearance.representative, Some(id(250)));
+    assert_eq!(appearance.member_count, Some(u8::MAX));
+}
+
+#[test]
+fn max_members_and_bound_setting_cap_stack_growth_without_breaking_existing_stacks() {
+    let mut m = manifest(true);
+    m["capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("settings.local"));
+    m["settingsSchema"] = json!("settings.schema.json");
+
+    let mut payload = layout();
+    payload["tabGroupPolicy"]["maxMembersSetting"] = json!("maxStackedTabs");
+
+    let valid_settings = json!({
+        "schemaVersion": 2,
+        "groups": [{
+            "label": "Tab stacks",
+            "fields": [{
+                "key": "maxStackedTabs",
+                "label": "Max tabs per stack",
+                "type": "number",
+                "min": 2,
+                "max": 512,
+                "step": 1,
+                "default": 512
+            }]
+        }]
+    });
+    let package = validate(
+        m.to_string().as_bytes(),
+        payload.to_string().as_bytes(),
+        Some(valid_settings.to_string().as_bytes()),
+    )
+    .unwrap();
+    assert_eq!(package.resolve_tab_group_max_members(None).unwrap(), 512);
+    assert_eq!(package.resolve_tab_group_max_members(Some(2)).unwrap(), 2);
+    assert!(package.resolve_tab_group_max_members(Some(1)).is_err());
+    assert!(package.resolve_tab_group_max_members(Some(513)).is_err());
+
+    // Reject missing setting, wrong type, or out-of-range bounds.
+    assert!(validate(
+        manifest(true).to_string().as_bytes(),
+        payload.to_string().as_bytes(),
+        None,
+    )
+    .is_err());
+    let mut bad_bounds = valid_settings.clone();
+    bad_bounds["groups"][0]["fields"][0]["min"] = json!(1);
+    assert!(validate(
+        m.to_string().as_bytes(),
+        payload.to_string().as_bytes(),
+        Some(bad_bounds.to_string().as_bytes()),
+    )
+    .is_err());
+
+    // Unbound policy refuses runtime override.
+    let unbound = validate(
+        manifest(true).to_string().as_bytes(),
+        layout().to_string().as_bytes(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(unbound.resolve_tab_group_max_members(None).unwrap(), 512);
+    assert!(unbound.resolve_tab_group_max_members(Some(4)).is_err());
+
+    // Static maxMembers bounds check.
+    let mut bad_static = layout();
+    bad_static["tabGroupPolicy"]["maxMembers"] = json!(1);
+    assert!(validate(
+        manifest(true).to_string().as_bytes(),
+        bad_static.to_string().as_bytes(),
+        None,
+    )
+    .is_err());
+
+    // Enforce cap during drag: group 10 already has 2 tabs, group 20 has 1 tab.
+    let capped = package
+        .tab_group_policy()
+        .unwrap()
+        .with_max_members(2)
+        .unwrap();
+    let strip = model(1);
+    let mut drag = GroupDrag::default();
+    let full_group = DragHit::PrimaryCenter(DropTarget::Group(id(10)));
+    assert_eq!(
+        drag.observe(&capped, &strip, sample(1, full_group, 100)),
+        DragFeedback::Stock
+    );
+    assert_eq!(
+        drag.release(&capped, &strip, sample(1, full_group, 500)),
+        GroupDrop::Stock
+    );
+
+    // A non-full stack (group 20 has 1 member) can still accept a tab up to the limit.
+    let open_group = DragHit::PrimaryCenter(DropTarget::Group(id(20)));
+    assert_eq!(
+        drag.observe(&capped, &strip, sample(1, open_group, 600)),
+        DragFeedback::Pending
+    );
+    assert_eq!(
+        drag.observe(&capped, &strip, sample(1, open_group, 850)),
+        DragFeedback::Armed
+    );
+    assert_eq!(
+        drag.release(&capped, &strip, sample(1, open_group, 850)),
+        apply(
+            17,
+            GroupAction::MoveTo {
+                source: id(1),
+                group: id(20),
+                dissolve_previous: false
+            }
+        )
+    );
+
+    // Reordering and unstacking inside an existing full stack still work.
+    let member_strip = model(3);
+    assert_eq!(
+        drag.release(
+            &capped,
+            &member_strip,
+            sample(3, DragHit::MemberEdge(id(4), DropEdge::After), 900)
+        ),
+        apply(
+            17,
+            GroupAction::Reorder {
+                source: id(3),
+                target: id(4),
+                edge: DropEdge::After
+            }
+        )
+    );
+}

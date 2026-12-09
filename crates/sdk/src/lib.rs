@@ -167,6 +167,57 @@ impl ValidatedMod {
     pub fn tab_group_policy(&self) -> Option<&tab_groups::TabGroupPolicy> {
         self.tab_group_policy.as_ref()
     }
+
+    /// Resolve the effective per-stack tab cap (`2..=tab_groups::MAX_TABS`) from
+    /// the declared tab-group policy and an optional validated setting override.
+    pub fn resolve_tab_group_max_members(
+        &self,
+        override_value: Option<u16>,
+    ) -> Result<u16, SdkError> {
+        let policy = self
+            .tab_group_policy()
+            .ok_or_else(|| invalid("package has no tab group policy"))?;
+        let Some(key) = policy.max_members_setting() else {
+            if override_value.is_some() {
+                return Err(invalid(
+                    "tab group policy does not declare maxMembersSetting",
+                ));
+            }
+            return Ok(policy.max_members() as u16);
+        };
+        if let Some(schema) = self.form_settings() {
+            let value = match override_value {
+                Some(limit) => {
+                    schema.normalize_preview_value(key, &serde_json::Value::from(limit))?
+                }
+                None => schema
+                    .default_value(key)
+                    .cloned()
+                    .ok_or_else(|| invalid("missing maxMembersSetting default"))?,
+            };
+            let parsed = value
+                .as_u64()
+                .and_then(|n| u16::try_from(n).ok())
+                .filter(|&n| (2..=tab_groups::MAX_TABS).contains(&usize::from(n)))
+                .ok_or_else(|| invalid("invalid resolved maxMembers value"))?;
+            return Ok(parsed);
+        }
+        if let Some(Setting::Integer {
+            min, max, default, ..
+        }) = self.settings.scalar.get(key)
+        {
+            let candidate = override_value.map(i32::from).unwrap_or(*default);
+            if (*min..=*max).contains(&candidate)
+                && (2..=tab_groups::MAX_TABS as i32).contains(&candidate)
+            {
+                return Ok(candidate as u16);
+            }
+            return Err(invalid(
+                "maxMembers override outside declared setting range",
+            ));
+        }
+        Err(invalid("missing bound maxMembersSetting"))
+    }
 }
 
 fn parse<T: serde::de::DeserializeOwned>(bytes: &[u8], name: &str) -> Result<T, SdkError> {

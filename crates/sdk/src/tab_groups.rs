@@ -8,7 +8,7 @@ mod drag;
 pub use drag::{DragFeedback, DragHit, DragSample, DropEdge, DropTarget, GroupDrag, GroupDrop};
 
 pub const CAPABILITY: &str = "ui.tab-groups";
-pub const MAX_TABS: usize = 128;
+pub const MAX_TABS: usize = 512;
 pub type TabId = NonZeroU32;
 pub type GroupId = NonZeroU32;
 
@@ -26,6 +26,10 @@ pub struct TabGroupPolicy {
     ungroup: bool,
     #[serde(default)]
     appearance: Appearance,
+    #[serde(default, deserialize_with = "present")]
+    max_members: Option<u16>,
+    #[serde(default, deserialize_with = "present")]
+    max_members_setting: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -212,6 +216,20 @@ impl TabGroupPolicy {
         {
             return Err(invalid("invalid tab group policy version or drag options"));
         }
+        if self
+            .max_members
+            .is_some_and(|limit| !(2..=MAX_TABS).contains(&usize::from(limit)))
+        {
+            return Err(invalid("tab group maxMembers must be between 2 and 512"));
+        }
+        if self.max_members_setting.as_deref().is_some_and(|key| {
+            key.is_empty()
+                || key.len() > 48
+                || !key.as_bytes()[0].is_ascii_lowercase()
+                || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        }) {
+            return Err(invalid("invalid tab group maxMembersSetting key"));
+        }
         if self.drag.is_none()
             && !self.collapse_inactive
             && !self.restore_last_active
@@ -221,6 +239,26 @@ impl TabGroupPolicy {
             return Err(invalid("tab group policy must enable a feature"));
         }
         Ok(())
+    }
+
+    /// Maximum tabs allowed in one stack (`2..=MAX_TABS`, defaulting to `MAX_TABS`).
+    pub fn max_members(&self) -> usize {
+        usize::from(self.max_members.unwrap_or(MAX_TABS as u16))
+    }
+
+    /// Optional setting key from `settings.schema.json` overriding `max_members`.
+    pub fn max_members_setting(&self) -> Option<&str> {
+        self.max_members_setting.as_deref()
+    }
+
+    /// Return a copy of this policy with an explicit validated per-stack cap.
+    pub fn with_max_members(&self, limit: u16) -> Result<Self, SdkError> {
+        if !(2..=MAX_TABS).contains(&usize::from(limit)) {
+            return Err(invalid("tab group maxMembers must be between 2 and 512"));
+        }
+        let mut policy = self.clone();
+        policy.max_members = Some(limit);
+        Ok(policy)
     }
 
     /// Keeps native presentation by default. The host applies these preferences
@@ -307,7 +345,7 @@ impl TabGroupPolicy {
         let member_count = self
             .appearance
             .member_count
-            .then(|| model.members(group.id).count() as u8);
+            .then(|| u8::try_from(model.members(group.id).count()).unwrap_or(u8::MAX));
         let representative = if self.appearance.representative {
             model.representative(group.id, last_active)
         } else {

@@ -2,7 +2,8 @@
 //! No access to native handles, browser data, or executable guest code.
 use serde::{Deserialize, Serialize};
 
-pub const MAX_ROW_ITEMS: usize = 32;
+pub const MAX_ROW_ITEMS: usize = 512;
+pub const MAX_ROW_GROUPS: usize = 255;
 pub const MAX_ROW_COUNT: u8 = 4;
 pub const PRIMARY_ONLY: u8 = 1;
 pub const ACTIVE: u8 = 2;
@@ -62,16 +63,16 @@ impl RowModel {
         {
             return false;
         }
-        let mut headers = [false; MAX_ROW_ITEMS + 1];
-        let mut members = [false; MAX_ROW_ITEMS + 1];
-        let mut collapsed = [false; MAX_ROW_ITEMS + 1];
+        let mut headers = [false; MAX_ROW_GROUPS + 1];
+        let mut members = [false; MAX_ROW_GROUPS + 1];
+        let mut collapsed = [false; MAX_ROW_GROUPS + 1];
         let mut active_count = 0;
         for &item in &self.items {
             let RowMember(preferred, minimum, flags, group) = item;
             if !(16..=1024).contains(&preferred)
                 || !(16..=preferred).contains(&minimum)
                 || flags & !(PRIMARY_ONLY | ACTIVE | GROUP_HEADER | COLLAPSED_HEADER) != 0
-                || usize::from(group) > MAX_ROW_ITEMS
+                || usize::from(group) > MAX_ROW_GROUPS
                 || (item.primary_only() && preferred != minimum)
                 || (item.collapsed_header() && !item.group_header())
             {
@@ -97,7 +98,7 @@ impl RowModel {
             }
         }
         active_count <= 1
-            && (1..=MAX_ROW_ITEMS).all(|i| {
+            && (1..=MAX_ROW_GROUPS).all(|i| {
                 if collapsed[i] {
                     headers[i] && !members[i]
                 } else {

@@ -154,6 +154,13 @@ fn validate_tabs(
     let settings = declared_settings(&m, settings)?;
     let payload: super::row_policy::LayoutPayload = parse(payload, "layout.json")?;
     let validated = payload.validate(rows_declared, tab_groups_declared)?;
+    if let Some(key) = validated
+        .tab_group_policy
+        .as_ref()
+        .and_then(|policy| policy.max_members_setting())
+    {
+        validate_max_members_setting(&settings, key)?;
+    }
     Ok(ValidatedMod {
         id: m.id,
         name: m.name,
@@ -165,6 +172,31 @@ fn validate_tabs(
         row_policy: validated.row_policy,
         tab_group_policy: validated.tab_group_policy,
     })
+}
+
+fn validate_max_members_setting(settings: &ValidatedSettings, key: &str) -> Result<(), SdkError> {
+    let max_tabs = super::tab_groups::MAX_TABS;
+    if let Some(schema) = settings.grouped.as_deref() {
+        let Some((min, max)) = schema.integer_bounds(key) else {
+            return Err(invalid(
+                "maxMembersSetting must reference an integer number setting",
+            ));
+        };
+        if schema.show_if(key).is_some() || min < 2 || max > max_tabs as i64 {
+            return Err(invalid(
+                "maxMembersSetting bounds must stay within 2..=512 and not use showIf",
+            ));
+        }
+        return Ok(());
+    }
+    if let Some(super::Setting::Integer { min, max, .. }) = settings.scalar.get(key) {
+        if *min >= 2 && *max <= max_tabs as i32 {
+            return Ok(());
+        }
+    }
+    Err(invalid(
+        "maxMembersSetting must reference a bounded integer setting (2..=512)",
+    ))
 }
 
 fn declared_settings(m: &Manifest, settings: Option<&[u8]>) -> Result<ValidatedSettings, SdkError> {

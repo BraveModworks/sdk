@@ -78,6 +78,10 @@ impl Grid {
         })
     }
 
+    pub fn integer_bounds(&self) -> Option<(i64, i64)> {
+        (!self.decimal).then_some((self.min, self.max))
+    }
+
     pub fn normalize(&self, value: &Value) -> Option<Value> {
         let n = value.as_number()?;
         let v = if self.decimal {

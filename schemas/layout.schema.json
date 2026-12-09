@@ -173,6 +173,17 @@
               "type": "boolean"
             }
           }
+        },
+        "maxMembers": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 512
+        },
+        "maxMembersSetting": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-zA-Z0-9-]*$"
         }
       },
       "anyOf": [

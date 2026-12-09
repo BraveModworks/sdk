@@ -1,7 +1,7 @@
 //! Typed semantic hook events and bounded intents. Native callback binding and
 //! permission enforcement belong to the trusted host, not to the SDK.
 use crate::{
-    row_layout::{plan_rows, RowIntent, RowItem},
+    row_layout::{plan_rows, plan_rows_compressed, RowIntent, RowItem},
     rows::RowModel,
     ValidatedMod,
 };
@@ -70,6 +70,19 @@ impl BrowserHookEvent {
     /// No native object, pointer, symbol, or user content is exposed.
     /// The host must still revalidate revision, grant, slot and actual geometry.
     pub fn claim_rows(&self, rows: Vec<u8>) -> Result<RowHookIntent, HookError> {
+        self.claim_rows_inner(rows, false)
+    }
+
+    /// Like [`Self::claim_rows`], allowing compressed overlap placement on crowded rows.
+    pub fn claim_rows_compressed(&self, rows: Vec<u8>) -> Result<RowHookIntent, HookError> {
+        self.claim_rows_inner(rows, true)
+    }
+
+    fn claim_rows_inner(
+        &self,
+        rows: Vec<u8>,
+        allow_overlap: bool,
+    ) -> Result<RowHookIntent, HookError> {
         if !self.valid() {
             return Err(HookError::InvalidObservation);
         }
@@ -90,15 +103,20 @@ impl BrowserHookEvent {
                 min_width_px: member.1,
             })
             .collect();
-        plan_rows(&RowIntent {
+        let intent = RowIntent {
             width_px: model.width_px,
             height_px: model.height_px,
             gap_px: model.gap_px,
             row_gap_px: model.row_gap_px,
             row_count,
             items,
-        })
-        .map_err(|_| HookError::InsufficientSpace)?;
+        };
+        let planned = if allow_overlap {
+            plan_rows_compressed(&intent)
+        } else {
+            plan_rows(&intent)
+        };
+        planned.map_err(|_| HookError::InsufficientSpace)?;
         Ok(RowHookIntent {
             revision: *revision,
             rows,

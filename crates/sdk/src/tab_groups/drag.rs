@@ -153,21 +153,20 @@ impl TabGroupPolicy {
         match sample.hit {
             DragHit::PrimaryCenter(DropTarget::Tab(id)) if source.group.is_none() => {
                 let target = eligible_target(model, source, id)?;
-                target.group.is_none().then_some(GroupAction::Create {
+                (self.max_members() >= 2 && target.group.is_none()).then_some(GroupAction::Create {
                     source: source.id,
                     target: id,
                 })
             }
             DragHit::PrimaryCenter(DropTarget::Group(id)) if Some(id) != source.group => {
                 model.group(id)?;
-                model
-                    .members(id)
-                    .all(Tab::movable)
-                    .then_some(GroupAction::MoveTo {
-                        source: source.id,
-                        group: id,
-                        dissolve_previous,
-                    })
+                (model.members(id).count() < self.max_members()
+                    && model.members(id).all(Tab::movable))
+                .then_some(GroupAction::MoveTo {
+                    source: source.id,
+                    group: id,
+                    dissolve_previous,
+                })
             }
             DragHit::MemberEdge(id, edge) if drag.reorder_members => {
                 let target = eligible_target(model, source, id)?;
