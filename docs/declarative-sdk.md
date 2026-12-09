@@ -429,11 +429,15 @@ identity, native address or executable code can be specified.
 
 The SDK validates the policy during lint, pack and verify. The Rust
 `ValidatedMod::row_policy` accessor and `RowPolicy::evaluate` consume the
-typed hook event and produce a revision-bound intent, or no intent for stock.
-The host must enforce grants, target lifetime and exclusive slot ownership.
-This is an offline author contract; real browser activation and event
-delivery are separately qualified. The existing static layout and bundle
-format remain valid without a policy.
+typed hook event and produce a revision-bound intent under the strict
+minimum-width fit contract, or no intent for stock. For dense windows,
+`RowPolicy::evaluate_compressed` and `plan_rows_compressed` support up to 512
+visible items and 255 tab groups per window by evenly compressing crowded rows
+across the available strip width instead of falling back to stock. The host
+must enforce grants, target lifetime and exclusive slot ownership. This is an
+offline author contract; real browser activation and event delivery are
+separately qualified. The existing static layout and bundle format remain valid
+without a policy.
 
 ## Tab group interaction policies
 
@@ -487,13 +491,20 @@ above by also declaring `ui.layout.rows`.
 - `appearance.memberCount` requests the native member-count badge on an
   unnamed, unsaved group header. `appearance.representative` requests that
   header's outlined tab presentation with native color, title and icon.
+- `maxMembers` sets an optional fixed per-group tab limit from 2 through 512
+  (defaults to 512 when omitted). `maxMembersSetting` binds that limit to a
+  declared integer field in `settings.schema.json` (grouped v2 `number` or
+  scalar v1 `integer`, with bounds within 2 through 512 and no `showIf`
+  condition; requires `settings.local` and `settingsSchema` in the manifest).
 
 The boolean options default to false. Enable at least one feature. The SDK
 checks the policy during lint, pack and verify. The Rust
 `ValidatedMod::tab_group_policy` accessor exposes the validated policy for
-host integration. `GroupDrag` evaluates trusted hit-test samples. The policy
+host integration, and `ValidatedMod::resolve_tab_group_max_members` resolves
+the effective per-stack limit from the declared policy or an optional validated
+setting override. `GroupDrag` evaluates trusted hit-test samples. The policy
 also evaluates collapse, activation, ungroup and appearance on a current
-synthetic model of at most 128 tabs.
+synthetic model of at most 512 tabs and 255 groups.
 
 A host must separately grant the capability in the exclusive tab-strip slot.
 It owns hit testing, gesture capture, native membership, header rendering and

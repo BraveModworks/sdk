@@ -27,8 +27,11 @@ with one validated palette per author-defined `select` or `choice` value.
 The setting's default selects the initial palette. The SDK mock and the
 local preview manager resolve it using the validated setting values. Try the [complete example](../../examples/theme-presets). The same
 binding is available in the mock for toolbar, chooser, commands and sidebar
-policy alternatives. Native settings-aware rendering/apply paths require
-separate review.
+policy alternatives. Tab-strip packages can also bind a grouped integer
+`number` field (bounds within 2–512, without `showIf`) via
+`tabGroupPolicy.maxMembersSetting` in `layout.json` to configure the per-stack
+tab limit in compatible native hosts. General native settings-aware
+rendering/apply paths require separate review.
 
 ```sh
 cargo run --locked -p bms-sdk -- settings-lint docs/mod-settings/examples/quiet-new-tab.settings.schema.json
