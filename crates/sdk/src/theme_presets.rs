@@ -1,7 +1,7 @@
 //! Versioned, author-owned palettes bound to one validated choice field.
 use crate::{
     form_settings::FormSchema, parse, policy_presets::validate_binding, theme::ThemePolicy,
-    SdkError,
+    SdkError, ThemeClaim,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -38,7 +38,7 @@ enum ThemeInput {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ThemeDefinition {
-    Static(ThemePolicy),
+    Static(ThemePolicy, ThemeClaim),
     Presets(ThemePresets),
 }
 
@@ -89,9 +89,13 @@ impl ThemePresets {
 }
 
 impl ThemeDefinition {
-    pub(crate) fn parse(bytes: &[u8], schema: Option<&FormSchema>) -> Result<Self, SdkError> {
+    pub(crate) fn parse(
+        bytes: &[u8],
+        schema: Option<&FormSchema>,
+        claim: ThemeClaim,
+    ) -> Result<Self, SdkError> {
         match parse(bytes, "theme.json")? {
-            ThemeInput::Static(policy) => Ok(Self::Static(policy.validate()?)),
+            ThemeInput::Static(policy) => Ok(Self::Static(policy.validate()?, claim)),
             ThemeInput::Presets(input) => Ok(Self::Presets(ThemePresets::validate(input, schema)?)),
         }
     }

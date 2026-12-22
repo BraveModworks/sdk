@@ -60,8 +60,10 @@ Strict schema: canonical ID, semver, bounded UTF-8 strings and files; reject unk
 | ui.sidebar | offline bounded literal-content sidebar with approved action buttons | Explicit open, free host slot, private-window refusal and no webviews or inputs |
 | ui.file-chooser | offline host-owned file suggestion policy | Explicit source selection; no direct access to file paths, files or clipboard |
 
-The five host-owned policies have distinct fixed payloads and exclusive slots.
-They accept optional grouped v2 preview settings with `settings.local`, including [localized presentation text](mod-settings/README.md#localize-a-mods-settings); the
+The five host-owned policies have distinct fixed payloads and default to exclusive slots.
+Only [static themes without settings](declarative-sdk.md#share-a-static-theme)
+can opt into sharing the surface and accent colors.
+Exclusive policies accept optional grouped v2 preview settings with `settings.local`, including [localized presentation text](mod-settings/README.md#localize-a-mods-settings); the
 policy inspection commands expose the validated schema and defaults without
 applying them to native behavior. See the [file chooser schema](../schemas/file-chooser.schema.json)
 and [declarative SDK](declarative-sdk.md). None grants direct file or clipboard

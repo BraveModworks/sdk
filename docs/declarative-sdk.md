@@ -269,8 +269,8 @@ executable code or native activation is implied.
 
 ## Host-owned theme policy
 
-A fixed theme.json entry declares ui.theme and the exclusive chrome-theme
-slot. See [the schema](../schemas/theme.schema.json) and
+A `theme.json` entry declares `ui.theme`. The starter template uses the
+exclusive `chrome-theme` slot. See [the schema](../schemas/theme.schema.json) and
 [example](../examples/chrome-theme). Four opaque sRGB #RRGGBB tokens
 (surface, foreground, accent and accentForeground) describe an eligible
 non-security chrome region. The authoritative SDK rejects palettes with
@@ -307,6 +307,32 @@ override. The local manager restores digest-bound saved overrides when an
 unsigned preview is explicitly enabled; no real Brave surface is affected.
 The BMSDEV04 encoding is unchanged. Older SDKs reject the version 2 payload.
 No guest access, new capability or native activation authority is granted.
+
+### Share a static theme
+
+Start from [the static example](../examples/chrome-theme). Keep a full
+version 1 palette in `theme.json` and declare only `ui.theme`. Use one of these
+`slots` arrays in `manifest.json`.
+
+To supply `surface` and `foreground`, use
+
+```json
+[{ "id": "chrome-theme.surface", "mode": "shared-v1" }]
+```
+
+To supply `accent` and `accentForeground`, use
+
+```json
+[{ "id": "chrome-theme.accent", "mode": "shared-v1" }]
+```
+
+Shared themes cannot declare settings or presets. Older validators reject the
+new slots. Each theme uses its complete palette alone, including in the mock.
+A host can pass the validated `theme_claim()` and `theme()` pairs to
+`bms_sdk::compose_theme`. One surface and one accent combine in either order.
+Duplicate claims, any overlap with an exclusive theme, and combinations
+below the contrast limits fail. The host still checks permissions and calls
+`ThemePolicy::effective` for private windows and accessibility overrides.
 
 ## Host-owned chrome commands
 

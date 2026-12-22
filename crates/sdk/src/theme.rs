@@ -64,6 +64,39 @@ pub struct ThemePolicy {
     pub accent_foreground: Rgb,
 }
 
+/// Slot declared by a validated static theme. Each package ships a full fallback.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ThemeClaim {
+    /// Exclusive ownership of all four colors.
+    Whole,
+    /// Surface and foreground colors.
+    Surface,
+    /// Accent and accent foreground colors.
+    Accent,
+}
+
+/// Compose one fallback or two complementary claims, independent of order.
+/// The inputs and the final palette must all meet the contrast requirements.
+/// Hosts still enforce grants and call [`ThemePolicy::effective`] for each view.
+pub fn compose_theme(parts: &[(ThemeClaim, ThemePolicy)]) -> Result<ThemePolicy, SdkError> {
+    use ThemeClaim::{Accent, Surface};
+    match parts {
+        [(_, policy)] => policy.validate(),
+        [(Surface, surface), (Accent, accent)] | [(Accent, accent), (Surface, surface)] => {
+            surface.validate()?;
+            accent.validate()?;
+            ThemePolicy {
+                accent: accent.accent,
+                accent_foreground: accent.accent_foreground,
+                ..*surface
+            }
+            .validate()
+        }
+        [] => Err(invalid("expected a theme claim")),
+        _ => Err(invalid("conflicting theme claims")),
+    }
+}
+
 impl ThemePolicy {
     pub(crate) fn validate(self) -> Result<Self, SdkError> {
         if self.schema_version != 1
