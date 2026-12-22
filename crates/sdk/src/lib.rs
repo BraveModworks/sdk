@@ -36,7 +36,7 @@ use policy_presets::PolicyDefinition;
 pub use settings::Setting;
 use settings::ValidatedSettings;
 use sidebar::SidebarPolicy;
-use theme::ThemePolicy;
+pub use theme::{compose_theme, ThemeClaim, ThemePolicy};
 use theme_presets::ThemeDefinition;
 pub mod row_layout;
 pub mod row_policy;

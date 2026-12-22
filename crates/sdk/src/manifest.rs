@@ -2,7 +2,7 @@
 use super::settings::{validate_settings, ValidatedSettings};
 use super::{
     identifier, invalid, parse, CommandPolicy, FileChooserPolicy, ModEntry, PayloadKind, SdkError,
-    SidebarPolicy, ToolbarPolicy, ValidatedMod, SDK_VERSION,
+    SidebarPolicy, ThemeClaim, ToolbarPolicy, ValidatedMod, SDK_VERSION,
 };
 use semver::Version;
 use serde::Deserialize;
@@ -223,14 +223,19 @@ fn validate_host_policy(
     if m.settings_schema.is_some() {
         expected.insert("settings.local");
     }
-    if capabilities.len() != m.capabilities.len()
-        || capabilities != expected
-        || m.slots.len() != 1
-        || m.slots[0].id != slot
-        || m.slots[0].mode != "exclusive"
-    {
-        return Err(invalid("invalid host policy capability, slot or settings"));
+    if capabilities.len() != m.capabilities.len() || capabilities != expected {
+        return Err(invalid("invalid host policy capability or settings"));
     }
+    let [claim] = m.slots.as_slice() else {
+        return Err(invalid("expected exactly one host policy slot"));
+    };
+    let shared_theme = kind == PayloadKind::Theme && m.settings_schema.is_none();
+    let theme_claim = match (claim.id.as_str(), claim.mode.as_str()) {
+        (id, "exclusive") if id == slot => ThemeClaim::Whole,
+        ("chrome-theme.surface", "shared-v1") if shared_theme => ThemeClaim::Surface,
+        ("chrome-theme.accent", "shared-v1") if shared_theme => ThemeClaim::Accent,
+        _ => return Err(invalid("invalid host policy slot or settings")),
+    };
     let settings = declared_settings(&m, settings)?;
     // Host-owned policies use the grouped preview schema only. The legacy
     // scalar guest broker remains exclusive to tab-layout entries.
@@ -255,7 +260,9 @@ fn validate_host_policy(
             schema,
             ToolbarPolicy::validate,
         )?),
-        PayloadKind::Theme => ModEntry::Theme(super::ThemeDefinition::parse(payload, schema)?),
+        PayloadKind::Theme => {
+            ModEntry::Theme(super::ThemeDefinition::parse(payload, schema, theme_claim)?)
+        }
         PayloadKind::Commands => ModEntry::Commands(PolicyDefinition::parse(
             payload,
             path,

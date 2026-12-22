@@ -16,6 +16,7 @@ fn arbitrary_palettes_apply_only_in_the_mock_and_reset_to_stock() {
     let package = load_directory(&example()).unwrap();
     let bytes = pack_directory(&example()).unwrap();
     assert_eq!(verify_package(&bytes).unwrap(), package);
+    assert_eq!(package.theme_claim(), None);
     let presets = package.theme_presets().unwrap();
     assert_eq!(presets.setting(), "palette");
     assert_eq!(presets.presets().len(), 3);
@@ -53,9 +54,9 @@ fn arbitrary_palettes_apply_only_in_the_mock_and_reset_to_stock() {
 
 struct Source(PathBuf);
 impl Source {
-    fn new() -> Self {
+    fn new(case: &str) -> Self {
         let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-            .join(format!("theme-presets-invalid-{}", std::process::id()));
+            .join(format!("theme-presets-{case}-{}", std::process::id()));
         fs::create_dir(&root).unwrap();
         fs::write(root.join("manifest.json"), MANIFEST).unwrap();
         Self(root)
@@ -83,7 +84,7 @@ impl Drop for Source {
 
 #[test]
 fn malformed_or_incomplete_mapping_is_refused_before_packing() {
-    let s = Source::new();
+    let s = Source::new("invalid");
     let theme: Value = serde_json::from_slice(THEME).unwrap();
     let settings: Value = serde_json::from_slice(SETTINGS).unwrap();
     s.write(&theme, &settings);
@@ -185,4 +186,20 @@ fn inspection_distinguishes_v2_from_static_policy_without_authority() {
     assert_eq!(record["settings"]["defaults"]["palette"], "Midnight");
     assert_eq!(record["signature_verified"], false);
     assert_eq!(record["activation_authorized"], false);
+}
+
+#[test]
+fn shared_slots_reject_settings_even_with_a_static_palette() {
+    let source = Source::new("shared");
+    let mut manifest: Value = serde_json::from_slice(MANIFEST).unwrap();
+    manifest["slots"] = json!([{"id":"chrome-theme.surface","mode":"shared-v1"}]);
+    fs::write(source.0.join("manifest.json"), manifest.to_string()).unwrap();
+    fs::write(source.0.join("settings.schema.json"), SETTINGS).unwrap();
+    for payload in [
+        THEME,
+        include_bytes!("../../../examples/chrome-theme/theme.json"),
+    ] {
+        fs::write(source.0.join("theme.json"), payload).unwrap();
+        assert!(pack_directory(&source.0).is_err());
+    }
 }

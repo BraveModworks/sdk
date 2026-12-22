@@ -7,7 +7,7 @@ use crate::{
     theme::ThemePolicy,
     theme_presets::{ThemeDefinition, ThemePresets},
     toolbar::ToolbarPolicy,
-    ModEntry, ValidatedMod,
+    ModEntry, ThemeClaim, ValidatedMod,
 };
 
 impl ValidatedMod {
@@ -45,7 +45,15 @@ impl ValidatedMod {
     /// Fixed eligible chrome palette; no activation authority.
     pub fn theme(&self) -> Option<ThemePolicy> {
         match &self.entry {
-            ModEntry::Theme(ThemeDefinition::Static(policy)) => Some(*policy),
+            ModEntry::Theme(ThemeDefinition::Static(policy, _)) => Some(*policy),
+            _ => None,
+        }
+    }
+
+    /// Slot ownership for a static palette. Presets and other policies return None.
+    pub fn theme_claim(&self) -> Option<ThemeClaim> {
+        match &self.entry {
+            ModEntry::Theme(ThemeDefinition::Static(_, claim)) => Some(*claim),
             _ => None,
         }
     }

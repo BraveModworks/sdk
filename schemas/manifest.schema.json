@@ -99,11 +99,16 @@
               "toolbar",
               "chrome-theme",
               "chrome-commands",
-              "chrome-sidebar"
+              "chrome-sidebar",
+              "chrome-theme.surface",
+              "chrome-theme.accent"
             ]
           },
           "mode": {
-            "const": "exclusive"
+            "enum": [
+              "exclusive",
+              "shared-v1"
+            ]
           }
         }
       }
@@ -279,6 +284,38 @@
             }
           ]
         }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "theme.json"
+            }
+          }
+        },
+        "capabilities": {
+          "const": [
+            "ui.theme"
+          ]
+        },
+        "slots": {
+          "items": {
+            "properties": {
+              "id": {
+                "enum": [
+                  "chrome-theme.surface",
+                  "chrome-theme.accent"
+                ]
+              },
+              "mode": {
+                "const": "shared-v1"
+              }
+            }
+          }
+        },
+        "settingsSchema": false
       }
     },
     {

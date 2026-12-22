@@ -1,4 +1,7 @@
-use bms_sdk::{load_directory, replay_fixture, validate_theme, MockHost, STOCK_LAYOUT};
+use bms_sdk::{
+    compose_theme, load_directory, replay_fixture, validate_theme, MockHost, ThemeClaim,
+    ThemePolicy, STOCK_LAYOUT,
+};
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -74,4 +77,96 @@ fn theme_is_independent_and_system_preferences_override_it() {
     let mut bad: Value = serde_json::from_slice(SCENARIO).unwrap();
     bad["steps"][3]["private"] = json!(false);
     assert!(replay_fixture(&package, bad.to_string().as_bytes()).is_err());
+}
+
+fn shared_manifest(id: &str) -> Vec<u8> {
+    changed(MANIFEST, "slots", json!([{"id":id, "mode":"shared-v1"}]))
+}
+
+#[test]
+fn shared_theme_requires_an_explicit_versioned_slot() {
+    use ThemeClaim::{Accent, Surface, Whole};
+
+    let whole = validate_theme(MANIFEST, POLICY).unwrap();
+    assert_eq!(whole.theme_claim(), Some(Whole));
+    for (id, claim) in [
+        ("chrome-theme.surface", Surface),
+        ("chrome-theme.accent", Accent),
+    ] {
+        let manifest = shared_manifest(id);
+        let package = validate_theme(&manifest, POLICY).unwrap();
+        assert_eq!(package.theme_claim(), Some(claim));
+        assert_eq!(package.theme(), whole.theme());
+        assert!(validate_theme(
+            &manifest,
+            &changed(POLICY, "accentForeground", json!("#FFD166"))
+        )
+        .is_err());
+    }
+    for slots in [
+        json!([{"id":"chrome-theme", "mode":"shared-v1"}]),
+        json!([{"id":"chrome-theme.surface", "mode":"exclusive"}]),
+        json!([{"id":"chrome-theme.accent", "mode":"shared-v2"}]),
+        json!([{"id":"chrome-theme.other", "mode":"shared-v1"}]),
+        json!([{"id":"chrome-theme.accent", "mode":"shared-v1"}, {"id":"chrome-theme.surface", "mode":"shared-v1"}]),
+    ] {
+        assert!(validate_theme(&changed(MANIFEST, "slots", slots), POLICY).is_err());
+    }
+    let toolbar = changed(
+        include_bytes!("../../../examples/toolbar-spacing/manifest.json"),
+        "slots",
+        json!([{"id":"chrome-theme.accent", "mode":"shared-v1"}]),
+    );
+    assert!(bms_sdk::validate_toolbar(
+        &toolbar,
+        include_bytes!("../../../examples/toolbar-spacing/toolbar.json")
+    )
+    .is_err());
+}
+
+#[test]
+fn complementary_claims_compose_in_either_order_and_validate_the_result() {
+    use ThemeClaim::{Accent, Surface, Whole};
+
+    let dark = validate_theme(MANIFEST, POLICY).unwrap().theme().unwrap();
+    let blue: ThemePolicy = serde_json::from_value(json!({
+        "schemaVersion":1, "surface":"#000000", "foreground":"#DDDDDD",
+        "accent":"#00DDFF", "accentForeground":"#000000"
+    }))
+    .unwrap();
+    let combined = ThemePolicy {
+        accent: blue.accent,
+        accent_foreground: blue.accent_foreground,
+        ..dark
+    };
+    for parts in [
+        [(Surface, dark), (Accent, blue)],
+        [(Accent, blue), (Surface, dark)],
+    ] {
+        assert_eq!(compose_theme(&parts).unwrap(), combined);
+    }
+    assert!(compose_theme(&[]).is_err());
+    for claim in [Whole, Surface, Accent] {
+        assert_eq!(compose_theme(&[(claim, dark)]).unwrap(), dark);
+        assert!(compose_theme(&[(claim, dark), (claim, blue)]).is_err());
+        assert!(compose_theme(&[(claim, dark), (Whole, blue)]).is_err());
+        assert!(compose_theme(&[(Whole, dark), (claim, blue)]).is_err());
+    }
+    // Both fallbacks pass alone, but the accent disappears on the other surface.
+    let light = ThemePolicy {
+        surface: dark.foreground,
+        foreground: dark.surface,
+        accent: dark.surface,
+        accent_foreground: dark.foreground,
+        ..dark
+    };
+    assert_eq!(compose_theme(&[(Accent, light)]).unwrap(), light);
+    assert!(compose_theme(&[(Surface, dark), (Accent, light)]).is_err());
+
+    // A valid combination cannot rescue an invalid standalone fallback.
+    let invalid = ThemePolicy {
+        surface: blue.accent,
+        ..blue
+    };
+    assert!(compose_theme(&[(Surface, dark), (Accent, invalid)]).is_err());
 }
