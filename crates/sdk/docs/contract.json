@@ -218,7 +218,7 @@
   },
   "schemaVersion": 1,
   "sdkVersion": "0.1.0",
-  "sourceFingerprint": "31df77d5a7df388147ad5b8c1e9560495346d919169f71bf35e3f8bb618e234e",
+  "sourceFingerprint": "db7a27b32c8ba9793a773566397bbb324910115a4009262b73dac46e7a7fa709",
   "templates": [
     {
       "capability": "ui.layout.tabs",
