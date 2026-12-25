@@ -39,8 +39,9 @@ and no per-system manifest field, folder or download.
   font setting defaults to a font that usually comes with one system. The note
   doesn't make the package invalid.
 
-In `listing.json`, `compatibility.platforms` lists the platforms you tested. It
-doesn't split the package:
+In `listing.json`, `compatibility.platforms` lists the platforms the package is
+meant for, and `testedBraveBuilds` the builds you tested. Neither splits the
+package:
 
 ```json
 "compatibility": { "platforms": ["windows-x64", "linux-x64"], "testedBraveBuilds": [] }
