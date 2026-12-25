@@ -32,6 +32,11 @@ fn run(args: &[std::ffi::OsString]) -> Result<(), String> {
         [command, dir] if command == "lint" => {
             let package = load_directory(Path::new(dir)).map_err(|e| e.to_string())?;
             println!("Valid offline manifest: {}", package.id());
+            let platforms: Vec<_> = package.platforms().iter().map(|p| p.id()).collect();
+            println!("One package for: {}", platforms.join(", "));
+            for note in package.portability_notes() {
+                println!("Note: {note}");
+            }
             Ok(())
         }
         [command, dir, output] if command == "pack" => {
@@ -51,6 +56,7 @@ fn run(args: &[std::ffi::OsString]) -> Result<(), String> {
                 "id": package.id(),
                 "version": package.version().to_string(),
                 "sha256": sha256,
+                "platforms": package.platforms(),
                 "signature_verified": false,
                 "activation_authorized": false,
             }));

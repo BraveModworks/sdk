@@ -23,6 +23,34 @@ overwrite. Use two directories in the ordinary mock test to exercise rejection
 of competing exclusive slot claims. An error exits nonzero. The mock never
 starts Brave, opens a profile or invokes native operations.
 
+## One package for Windows and Linux
+
+Build, submit and release one `.bmsdev` file. It works on every supported
+platform, currently `windows-x64` and `linux-x64`. There is nothing to compile
+and no per-system manifest field, folder or download.
+
+- A package contains declarative data only. The host on each platform turns the
+  same values into native work.
+- One commit gives the same bundle and SHA-256 wherever you pack it, including
+  Git checkouts that use Windows line endings.
+- `bms lint` and `bms inspect` list the platforms a package covers.
+- Shortcuts use the same `Ctrl`, `Alt` and `Shift` names everywhere.
+- Fonts are the only values that can differ. `bms lint` prints a note when a
+  font setting defaults to a font that usually comes with one system. The note
+  doesn't make the package invalid.
+
+In `listing.json`, `compatibility.platforms` lists the platforms the package is
+meant for, and `testedBraveBuilds` the builds you tested. Neither splits the
+package:
+
+```json
+"compatibility": { "platforms": ["windows-x64", "linux-x64"], "testedBraveBuilds": [] }
+```
+
+A supported package doesn't guarantee that a host can apply it. Each host
+checks its own Brave build, grants and native adapter. The BraveModworks manager
+runs on Linux, but it can't apply mods to Brave there yet.
+
 ## Create a local author project
 
 The SDK's `project::create_project` API and `bms init` command generate a
@@ -185,8 +213,10 @@ bytes. The absent marker is 0xffffffff; manifest and layout are required.
 Each entry is capped at 65,536 bytes, and the total is capped at 327,740 bytes.
 The last 32 bytes are SHA-256 of all preceding bytes.
 
-Identical source bytes produce identical bundle bytes; there are no paths,
-timestamps, compression, archives, executable entries or extraction operations.
+Identical source text produces identical bundle bytes on every platform.
+Packing stores CRLF line endings as LF, because Git on Windows can check text
+out with CRLF; the source files stay as they are. Bundles that contain CRLF
+still verify. There are no paths, timestamps, compression, archives, executable entries or extraction operations.
 Verification checks the bounds, checksum, exact format and semantic contract.
 The embedded checksum detects accidental corruption, **not authenticity**:
 anyone can recompute it. A trusted signed distribution format, publisher

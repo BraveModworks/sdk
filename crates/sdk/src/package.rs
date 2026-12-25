@@ -56,9 +56,25 @@ pub(super) fn read_directory(root: &Path) -> Result<PackageFiles, SdkError> {
     Ok(PackageFiles { entries, kind })
 }
 
-/// Identical source bytes produce identical output, independent of file order or timestamps.
+/// Git on Windows can check text out with CRLF. Pack LF so one commit gives the
+/// same bundle and digest on every system. Every entry is UTF-8 text.
+fn portable_text(bytes: &[u8]) -> Vec<u8> {
+    let mut text = Vec::with_capacity(bytes.len());
+    for (index, &byte) in bytes.iter().enumerate() {
+        if byte != b'\r' || bytes.get(index + 1) != Some(&b'\n') {
+            text.push(byte);
+        }
+    }
+    text
+}
+
+/// Identical source text produces identical output on every platform,
+/// independent of line endings, file order or timestamps.
 pub fn pack_directory(root: &Path) -> Result<Vec<u8>, SdkError> {
-    let files = read_directory(root)?;
+    let mut files = read_directory(root)?;
+    for entry in files.entries.iter_mut().flatten() {
+        *entry = portable_text(entry);
+    }
     files.validate()?;
     let mut bundle = files.kind.magic().to_vec();
     for entry in files.entries {
