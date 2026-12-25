@@ -15,6 +15,9 @@ cargo test --locked -p bms-sdk
 
 The example must pass validation and mock replay. The mock does not open a browser profile, access files or clipboard through a browser, or confer native permissions.
 
+One package works on Windows and Linux. You don't build, pack or publish a
+version per system. See [one package for Windows and Linux](docs/declarative-sdk.md#one-package-for-windows-and-linux).
+
 For new mods, create a public GitHub repository first and run
 `bms init <template> <new-directory> <repository-url|owner/repo> <name> <license>`.
 The SDK derives the stable package ID from GitHub. Existing legacy projects

@@ -138,10 +138,12 @@ contract. The original unversioned authoring schema does not support catalogs.
 - Select/choice and multi options must be distinct; list entries are trimmed
   and site names lowercased, with duplicate detection after normalization.
   Colors normalize to uppercase hex, and duplicate swatches are refused.
-- For a select with `"source": "fonts"`, the Windows manager enumerates
-  installed font family names through the native host and checks every
+- For a select with `"source": "fonts"`, the manager lists the installed font
+  family names (GDI on Windows, fontconfig on Linux) and checks every
   non-default selection against a fresh inventory before saving. The plain
   SDK mock and unsupported platforms still accept only the declared default.
+  Prefer a default that exists on both systems; `bms lint` notes the ones
+  that usually don't.
   Defaults must also be family names, not paths, vertical aliases, or empty
   names. Previously accepted path-shaped defaults must be replaced.
   Saved names are inert data; if a font disappears, the manager retains the

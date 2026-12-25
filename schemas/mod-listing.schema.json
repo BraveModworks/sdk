@@ -130,7 +130,10 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "const": "windows-x64"
+            "enum": [
+              "windows-x64",
+              "linux-x64"
+            ]
           }
         },
         "testedBraveBuilds": {
