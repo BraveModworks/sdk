@@ -35,6 +35,8 @@ can still be validated and packed offline.
 
 Start with the [declarative author walkthrough](docs/declarative-sdk.md) and [settings guide](docs/mod-settings/README.md).
 
+To add mouse gestures, tab mouse actions, auto-hiding bars or split view for up to four tabs, see [gestures, tab actions, auto-hide and split view](docs/interaction-policies.md).
+
 Tab-strip authors can also declare [row hook policies](docs/declarative-sdk.md#author-defined-row-hook-policies) and [tab group interaction policies](docs/declarative-sdk.md#tab-group-interaction-policies), including optional drag presentation. These policies are validated offline; native grants, compatibility and activation are separate host decisions.
 
 ## Continuous integration

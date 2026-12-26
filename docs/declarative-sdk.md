@@ -71,7 +71,8 @@ cargo run --locked -p bms-sdk -- pack my-mod my-mod.bmsdev
 ```
 
 Supported template IDs: `tab-strip`, `toolbar`, `theme`, `commands`,
-`sidebar`, `file-chooser`. The SDK validates generated identity, version,
+`sidebar`, `file-chooser`, `gestures`, `tab-actions`, `auto-hide`,
+`split-view`. The SDK validates generated identity, version,
 license declaration, capability, slot and payload before writing anything.
 The CLI starts at version 0.1.0; the typed API accepts the author's version.
 The generated internal ID is `github.repository.r` followed by the immutable
@@ -140,6 +141,8 @@ cross-file consistency, unique setting IDs, integer bounds and lifecycle.
 - Separate host-owned policies are supported offline: [file chooser](../schemas/file-chooser.schema.json)
   (BMSDEV02), toolbar spacing (BMSDEV03), chrome theme (BMSDEV04) and typed
   chrome commands (BMSDEV05) and sidebar panels (BMSDEV06). None can activate a guest.
+- [Gestures, tab actions, auto-hide and split view](interaction-policies.md)
+  (BMSDEV07 to BMSDEV10) are also host-owned policies, with their own fixture steps.
 - For tab layouts, exactly one exclusive `tab-strip` slot and `ui.layout.tabs` capability.
 - The optional experimental `ui.layout.rows` declaration requests synthetic
   row operations. The host must grant explicit consent. The declaration does
@@ -182,8 +185,8 @@ typed `policy` object. Theme colors are normalized to uppercase
 declarative schema. Wrong-kind, malformed and corrupt bundles are rejected
 without a policy result.
 
-When a host policy bundle declares grouped settings, all five inspection
-commands additionally return `settings.schema` (the validated normalized form)
+When a host policy bundle declares grouped settings, every policy inspection
+command additionally returns `settings.schema` (the validated normalized form)
 and `settings.defaults` (a map from field keys to validated defaults).
 Bundles without settings retain the previous output shape. The output
 contains no saved user values, and no settings value is applied to the
@@ -268,13 +271,12 @@ mod is installed by default.
 
 ## Settings-bound host policy alternatives
 
-All five host policy kinds accept version 2 alternatives bound to an explicit
+All nine host policy kinds accept version 2 alternatives bound to an explicit
 unconditional grouped `select` or `choice` field. Each option must have exactly
 one complete, individually valid version 1 policy. Authors choose the names,
 values and default in their schema; no core name list is required.
 
-For toolbar, chooser, commands and sidebar, the preset entries contain a
-`value` and a `policy`. Theme entries retain the `value` and `palette` wire format.
+Preset entries contain a `value` and a `policy` for every kind except theme. Theme entries retain the `value` and `palette` wire format.
 See the complete [toolbar](../examples/toolbar-presets),
 [sidebar](../examples/sidebar-presets), [chooser](../examples/chooser-presets)
 and [commands](../examples/command-presets) examples.

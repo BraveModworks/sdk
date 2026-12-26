@@ -7,8 +7,8 @@ existing grouped authoring document and use the fixed schema path and
 [package schema](../../schemas/settings.schema.json) also accepts version 1
 scalar values. Older SDKs reject version 2.
 
-Host policy bundles (file chooser, toolbar, theme, commands and sidebar)
-accept only grouped version 2, with their original capability and
+Host policy bundles (file chooser, toolbar, theme, commands, sidebar,
+gestures, tab actions, auto-hide and split view) accept only grouped version 2, with their original capability and
 `settings.local`. For example, copy `examples/file-chooser` to a new project,
 add `"settingsSchema": "settings.schema.json"` to its manifest, and add
 `"settings.local"` to its capabilities. Copy the
@@ -26,8 +26,7 @@ For an actual settings-to-appearance binding, a theme mod can use a
 with one validated palette per author-defined `select` or `choice` value.
 The setting's default selects the initial palette. The SDK mock and the
 local preview manager resolve it using the validated setting values. Try the [complete example](../../examples/theme-presets). The same
-binding is available in the mock for toolbar, chooser, commands and sidebar
-policy alternatives. Tab-strip packages can also bind a grouped integer
+binding is available in the mock for every other host policy kind. Tab-strip packages can also bind a grouped integer
 `number` field (bounds within 2–512, without `showIf`) via
 `tabGroupPolicy.maxMembersSetting` in `layout.json` to configure the per-stack
 tab limit in compatible native hosts. General native settings-aware

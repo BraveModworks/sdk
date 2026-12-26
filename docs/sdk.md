@@ -2,8 +2,8 @@
 
 The [declarative SDK v0.1](declarative-sdk.md) provides an offline validator,
 synthetic mock host, fixture runner, starter generator and unsigned developer
-bundle tools for six fixed payload types. [Grouped settings](mod-settings/README.md)
-are available in all six templates for preview authoring. The broader guest API
+bundle tools for ten fixed payload types. [Grouped settings](mod-settings/README.md)
+are available in all ten templates for preview authoring. The broader guest API
 below remains a proposal; these offline tools do not authorize installation or
 native activation.
 
@@ -18,7 +18,8 @@ Stable typed capabilities, semantic events and layout intents. No browser memory
 ## Current declarative package
 
     manifest.json
-    layout.json          # one fixed payload: layout, toolbar, theme, commands, sidebar or file-chooser
+    layout.json          # one fixed payload: layout, toolbar, theme, commands, sidebar, file-chooser,
+                         # gestures, tab-actions, auto-hide or split-view
     settings.schema.json # optional; version 1 (tabs only) or version 2 (all templates)
     LICENSE              # optional to validator; include license for distribution
     README.md            # optional
@@ -55,12 +56,16 @@ Strict schema: canonical ID, semver, bounded UTF-8 strings and files; reject unk
 | ui.theme | offline opaque chrome palette or author-defined palette presets bound to a choice setting, with contrast validation | Non-security region only; stock for forced colors, high contrast and private windows |
 | ui.events (proposed, not a manifest capability) | subscribe to approved layout/selection events | Opaque IDs; no page content, URL, title or history |
 | ui.tab-groups | [offline tab group policy](declarative-sdk.md#tab-group-interaction-policies) for grouping, drag, collapse, selection and appearance | Trusted observations and revision-bound decisions; live application requires a separate grant and verified host |
-| settings.local | scalar v1 (tabs) or grouped v2 (all six templates) preview preferences | Per-mod namespace; typed host policy presets in the mock and local preview manager, plus optional `tabGroupPolicy.maxMembersSetting` integer cap binding (2–512) for compatible native hosts; no arbitrary filesystem or general native policy authority |
+| settings.local | scalar v1 (tabs) or grouped v2 (all ten templates) preview preferences | Per-mod namespace; typed host policy presets in the mock and local preview manager, plus optional `tabGroupPolicy.maxMembersSetting` integer cap binding (2–512) for compatible native hosts; no arbitrary filesystem or general native policy authority |
 | ui.command | offline allowlisted toolbar and chrome context-menu buttons; synthetic scoped typed intents | Host labels/icons and trusted gestures; no arbitrary execution or page data |
 | ui.sidebar | offline bounded literal-content sidebar with approved action buttons | Explicit open, free host slot, private-window refusal and no webviews or inputs |
 | ui.file-chooser | offline host-owned file suggestion policy | Explicit source selection; no direct access to file paths, files or clipboard |
+| ui.gestures | [offline mouse gestures](interaction-policies.md#mouse-gestures) bound to approved browser actions | Attested input in public windows; pages that use the input win; no URLs, shortcuts or page data |
+| ui.tab-actions | [offline double-click and scroll actions](interaction-policies.md#tab-mouse-actions) for the tab strip | Pinned tabs and tab buttons protected by default; no tab identities |
+| ui.auto-hide | [offline auto-hide timing](interaction-policies.md#bar-auto-hide) for the toolbar and bookmark bar | Always visible after a site change and during prompts, warnings and keyboard use |
+| ui.split-view | [offline tiling](interaction-policies.md#split-view-tiling) for three or four tabs | Two tabs and small windows keep the native split view |
 
-The five host-owned policies have distinct fixed payloads and default to exclusive slots.
+The nine host-owned policies have distinct fixed payloads and default to exclusive slots.
 Only [static themes without settings](declarative-sdk.md#share-a-static-theme)
 can opt into sharing the surface and accent colors.
 Exclusive policies accept optional grouped v2 preview settings with `settings.local`, including [localized presentation text](mod-settings/README.md#localize-a-mods-settings); the
@@ -69,7 +74,7 @@ applying them to native behavior. See the [file chooser schema](../schemas/file-
 and [declarative SDK](declarative-sdk.md). None grants direct file or clipboard
 access, guest execution or native activation authority.
 
-First-party stack integration may need a few privileged internal operations before they can be safely exposed. Do not promise API parity until their contracts pass security and compatibility review. Tab close, navigation, sensitive fields, background network, file access and raw Win32/native calls are excluded from the initial SDK.
+First-party stack integration may need a few privileged internal operations before they can be safely exposed. Do not promise API parity until their contracts pass security and compatibility review. Sensitive fields, background network, file access and raw Win32/native calls are excluded from the initial SDK. A package can't close a tab or navigate on its own, and can't supply a URL. It can only [bind a user's mouse input](interaction-policies.md) to Brave's own close, reopen, back, forward and reload commands, which the host runs after it checks the input.
 
 ## Events and action contract
 
