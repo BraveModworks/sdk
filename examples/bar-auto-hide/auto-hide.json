@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "regions": [
+    "toolbar",
+    "bookmarkBar"
+  ],
+  "revealZonePx": 4,
+  "revealDelayMs": 100,
+  "hideDelayMs": 600
+}

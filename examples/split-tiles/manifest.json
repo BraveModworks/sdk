@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.split-tiles",
+  "name": "Split tiles example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "split-view.json"
+  },
+  "capabilities": [
+    "ui.split-view"
+  ],
+  "slots": [
+    {
+      "id": "split-view",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT"
+}

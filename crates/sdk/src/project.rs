@@ -24,16 +24,24 @@ pub enum ProjectKind {
     Commands,
     Sidebar,
     FileChooser,
+    Gestures,
+    TabActions,
+    AutoHide,
+    SplitView,
 }
 
 impl ProjectKind {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 10] = [
         Self::TabStrip,
         Self::Toolbar,
         Self::Theme,
         Self::Commands,
         Self::Sidebar,
         Self::FileChooser,
+        Self::Gestures,
+        Self::TabActions,
+        Self::AutoHide,
+        Self::SplitView,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -44,6 +52,10 @@ impl ProjectKind {
             Self::Commands => "commands",
             Self::Sidebar => "sidebar",
             Self::FileChooser => "file-chooser",
+            Self::Gestures => "gestures",
+            Self::TabActions => "tab-actions",
+            Self::AutoHide => "auto-hide",
+            Self::SplitView => "split-view",
         }
     }
 
@@ -55,6 +67,10 @@ impl ProjectKind {
             Self::Commands => PayloadKind::Commands,
             Self::Sidebar => PayloadKind::Sidebar,
             Self::FileChooser => PayloadKind::FileChooser,
+            Self::Gestures => PayloadKind::Gestures,
+            Self::TabActions => PayloadKind::TabActions,
+            Self::AutoHide => PayloadKind::AutoHide,
+            Self::SplitView => PayloadKind::SplitView,
         }
     }
 
@@ -83,7 +99,37 @@ impl ProjectKind {
                 "offerClipboardImages": false, "offerCopiedFiles": false,
                 "maxRecentSuggestions": 8
             }),
+            Self::Gestures => json!({
+                "schemaVersion": 1, "minStrokePx": 30,
+                "strokes": [
+                    {"path": ["left"], "action": "goBack"},
+                    {"path": ["right"], "action": "goForward"}
+                ]
+            }),
+            Self::TabActions => json!({
+                "schemaVersion": 1,
+                "doubleClick": {"action": "closeTab", "includePinned": false}
+            }),
+            Self::AutoHide => json!({
+                "schemaVersion": 1, "regions": ["bookmarkBar"],
+                "revealZonePx": 4, "revealDelayMs": 100, "hideDelayMs": 600
+            }),
+            Self::SplitView => json!({
+                "schemaVersion": 1, "layout": "columns", "maxTabs": 3, "gapPx": 4,
+                "minTileWidthPx": 320, "minTileHeightPx": 200, "swapByDrag": true
+            }),
         }
+    }
+
+    /// Validate in-memory package files of this kind. Paths, code and native
+    /// access are never accepted.
+    pub fn validate(
+        self,
+        manifest: &[u8],
+        payload: &[u8],
+        settings: Option<&[u8]>,
+    ) -> Result<ValidatedMod, SdkError> {
+        validate_entry(manifest, payload, settings, self.entry())
     }
 }
 

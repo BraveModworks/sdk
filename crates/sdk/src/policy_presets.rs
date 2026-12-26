@@ -145,6 +145,13 @@ impl<P> PolicyDefinition<P> {
         }
     }
 
+    pub(crate) fn default_policy(&self) -> &P {
+        match self {
+            Self::Static(policy) => policy,
+            Self::Presets(presets) => presets.default_policy(),
+        }
+    }
+
     pub(crate) fn presets(&self) -> Option<&PolicyPresets<P>> {
         match self {
             Self::Presets(presets) => Some(presets),

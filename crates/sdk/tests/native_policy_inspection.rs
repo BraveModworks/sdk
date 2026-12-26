@@ -9,7 +9,15 @@ fn native_policy_inspection_is_typed_digest_bound_and_never_authorized() {
     let scratch = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("native-policy-inspection-{}", std::process::id()));
     fs::create_dir(&scratch).unwrap();
-    let commands = ["theme-policy", "commands-policy", "sidebar-policy"];
+    let commands = [
+        "theme-policy",
+        "commands-policy",
+        "sidebar-policy",
+        "gestures-policy",
+        "tab-actions-policy",
+        "auto-hide-policy",
+        "split-view-policy",
+    ];
     for (folder, policy_file, expected_command) in [
         ("compact-layout", "layout.json", None),
         ("file-chooser", "chooser.json", None),
@@ -17,6 +25,14 @@ fn native_policy_inspection_is_typed_digest_bound_and_never_authorized() {
         ("chrome-theme", "theme.json", Some("theme-policy")),
         ("chrome-commands", "commands.json", Some("commands-policy")),
         ("reading-sidebar", "sidebar.json", Some("sidebar-policy")),
+        ("mouse-gestures", "gestures.json", Some("gestures-policy")),
+        (
+            "tab-mouse-actions",
+            "tab-actions.json",
+            Some("tab-actions-policy"),
+        ),
+        ("bar-auto-hide", "auto-hide.json", Some("auto-hide-policy")),
+        ("split-tiles", "split-view.json", Some("split-view-policy")),
     ] {
         let source = examples.join(folder);
         let bundle = scratch.join(format!("{folder}.bmsdev"));

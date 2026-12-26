@@ -4,10 +4,12 @@ use super::{
     invalid, settings::Setting, CommandPolicy, FileChooserPolicy, Layout, SdkError, ThemePolicy,
     ToolbarPolicy, ValidatedMod, STOCK_LAYOUT,
 };
-use crate::form_settings::FormPreview;
+use crate::{auto_hide::AutoHideSession, form_settings::FormPreview};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
+
+mod interactions;
 
 /// A deterministic synthetic host. Validation never grants real browser access.
 #[derive(Debug, Default)]
@@ -16,6 +18,7 @@ pub struct MockHost {
     values: BTreeMap<String, SettingValue>,
     form_values: BTreeMap<String, Value>,
     sidebar: Option<SidebarSession>,
+    auto_hide: Option<AutoHideSession>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -99,6 +102,7 @@ impl MockHost {
             && self.values.is_empty()
             && self.form_values.is_empty()
             && self.sidebar.is_none()
+            && self.auto_hide.is_none()
     }
 
     pub fn layout(&self) -> Layout {
@@ -124,6 +128,7 @@ impl MockHost {
             })
             .collect();
         self.active = Some(package);
+        self.reset_auto_hide();
         Ok(())
     }
 
@@ -134,6 +139,7 @@ impl MockHost {
         self.active = None;
         self.values.clear();
         self.form_values.clear();
+        self.auto_hide = None;
         if let Some(mut panel) = self.sidebar.take() {
             panel.close();
         }
@@ -221,6 +227,7 @@ impl MockHost {
                 panel.close();
             }
             self.form_values = values;
+            self.reset_auto_hide();
         }
     }
 

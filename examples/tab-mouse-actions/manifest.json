@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.tab-mouse-actions",
+  "name": "Tab mouse actions example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "tab-actions.json"
+  },
+  "capabilities": [
+    "ui.tab-actions"
+  ],
+  "slots": [
+    {
+      "id": "tab-actions",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT"
+}

@@ -609,8 +609,820 @@
                 ]
               }
             }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertGestures"
+              },
+              "policy": {
+                "$ref": "#/$defs/gesturePolicy"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "private"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertGesturesStock"
+              },
+              "private": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "input",
+              "action"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertGestureAction"
+              },
+              "input": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "points"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "stroke"
+                      },
+                      "points": {
+                        "type": "array",
+                        "maxItems": 512,
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "held"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "rocker"
+                      },
+                      "held": {
+                        "enum": [
+                          "left",
+                          "right"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "direction"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "wheel"
+                      },
+                      "direction": {
+                        "enum": [
+                          "up",
+                          "down"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "action": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/action"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertTabActions"
+              },
+              "policy": {
+                "$ref": "#/$defs/tabActionPolicy"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "private"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertTabActionsStock"
+              },
+              "private": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "input",
+              "decision"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertTabDecision"
+              },
+              "input": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "pinned",
+                      "onButton"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "doubleClick"
+                      },
+                      "pinned": {
+                        "type": "boolean"
+                      },
+                      "onButton": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "direction",
+                      "sinceLastSwitchMs",
+                      "active",
+                      "count",
+                      "stripScrolls"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "wheel"
+                      },
+                      "direction": {
+                        "enum": [
+                          "up",
+                          "down"
+                        ]
+                      },
+                      "sinceLastSwitchMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      },
+                      "active": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "stripScrolls": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "decision": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "action"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "run"
+                          },
+                          "action": {
+                            "$ref": "#/$defs/action"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "index"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "activate"
+                          },
+                          "index": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertAutoHide"
+              },
+              "policy": {
+                "$ref": "#/$defs/autoHidePolicy"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "private"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertAutoHideStock"
+              },
+              "private": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "observation",
+              "visible"
+            ],
+            "properties": {
+              "op": {
+                "const": "observeAutoHide"
+              },
+              "observation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "atMs",
+                  "regionHeightPx"
+                ],
+                "properties": {
+                  "atMs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pointerPx": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "regionHeightPx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "originChanged": {
+                    "type": "boolean"
+                  },
+                  "holds": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "keyboardFocus",
+                        "openMenu",
+                        "permissionPrompt",
+                        "securityWarning",
+                        "tabDrag",
+                        "accessibility"
+                      ]
+                    }
+                  }
+                }
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "policy"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSplitView"
+              },
+              "policy": {
+                "$ref": "#/$defs/splitViewPolicy"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "private"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSplitViewStock"
+              },
+              "private": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "area",
+              "tabs",
+              "tiles"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSplitTiles"
+              },
+              "area": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "widthPx",
+                  "heightPx"
+                ],
+                "properties": {
+                  "widthPx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "heightPx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
+                }
+              },
+              "tabs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "tiles": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "xPx",
+                        "yPx",
+                        "widthPx",
+                        "heightPx"
+                      ],
+                      "properties": {
+                        "xPx": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 65535
+                        },
+                        "yPx": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 65535
+                        },
+                        "widthPx": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 65535
+                        },
+                        "heightPx": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 65535
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tabs",
+              "from",
+              "to",
+              "order"
+            ],
+            "properties": {
+              "op": {
+                "const": "assertSplitSwap"
+              },
+              "tabs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "order": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
           }
         ]
+      }
+    }
+  },
+  "$defs": {
+    "action": {
+      "enum": [
+        "goBack",
+        "goForward",
+        "reload",
+        "newTab",
+        "closeTab",
+        "reopenClosedTab",
+        "previousTab",
+        "nextTab",
+        "scrollToTop",
+        "scrollToBottom"
+      ]
+    },
+    "gesturePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "minStrokePx"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "minStrokePx": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "strokes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "action"
+            ],
+            "properties": {
+              "path": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "enum": [
+                    "up",
+                    "down",
+                    "left",
+                    "right"
+                  ]
+                }
+              },
+              "action": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          }
+        },
+        "rocker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "leftThenRight",
+            "rightThenLeft"
+          ],
+          "properties": {
+            "leftThenRight": {
+              "$ref": "#/$defs/action"
+            },
+            "rightThenLeft": {
+              "$ref": "#/$defs/action"
+            }
+          }
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "up",
+            "down"
+          ],
+          "properties": {
+            "up": {
+              "$ref": "#/$defs/action"
+            },
+            "down": {
+              "$ref": "#/$defs/action"
+            }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "strokes"
+          ]
+        },
+        {
+          "required": [
+            "rocker"
+          ]
+        },
+        {
+          "required": [
+            "wheel"
+          ]
+        }
+      ]
+    },
+    "tabActionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "doubleClick": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "closeTab",
+                "reload",
+                "scrollToTop"
+              ]
+            },
+            "includePinned": {
+              "type": "boolean"
+            }
+          }
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minIntervalMs"
+          ],
+          "properties": {
+            "minIntervalMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            },
+            "wrap": {
+              "type": "boolean"
+            },
+            "reverse": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "doubleClick"
+          ]
+        },
+        {
+          "required": [
+            "wheel"
+          ]
+        }
+      ]
+    },
+    "autoHidePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "regions",
+        "revealZonePx",
+        "revealDelayMs",
+        "hideDelayMs"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "toolbar",
+              "bookmarkBar"
+            ]
+          }
+        },
+        "revealZonePx": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "revealDelayMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "hideDelayMs": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 5000
+        }
+      }
+    },
+    "splitViewPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "layout",
+        "maxTabs",
+        "gapPx",
+        "minTileWidthPx",
+        "minTileHeightPx"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "layout": {
+          "enum": [
+            "columns",
+            "rows",
+            "grid"
+          ]
+        },
+        "maxTabs": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 4
+        },
+        "gapPx": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "minTileWidthPx": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 800
+        },
+        "minTileHeightPx": {
+          "type": "integer",
+          "minimum": 160,
+          "maximum": 600
+        },
+        "swapByDrag": {
+          "type": "boolean"
+        }
       }
     }
   }

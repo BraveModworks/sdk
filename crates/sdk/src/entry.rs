@@ -10,16 +10,24 @@ pub(super) enum PayloadKind {
     Theme,
     Commands,
     Sidebar,
+    Gestures,
+    TabActions,
+    AutoHide,
+    SplitView,
 }
 
 impl PayloadKind {
-    pub(super) const ALL: [Self; 6] = [
+    pub(super) const ALL: [Self; 10] = [
         Self::Tabs,
         Self::FileChooser,
         Self::Toolbar,
         Self::Theme,
         Self::Commands,
         Self::Sidebar,
+        Self::Gestures,
+        Self::TabActions,
+        Self::AutoHide,
+        Self::SplitView,
     ];
 
     pub(super) const fn path(self) -> &'static str {
@@ -30,6 +38,10 @@ impl PayloadKind {
             Self::Theme => "theme.json",
             Self::Commands => "commands.json",
             Self::Sidebar => "sidebar.json",
+            Self::Gestures => "gestures.json",
+            Self::TabActions => "tab-actions.json",
+            Self::AutoHide => "auto-hide.json",
+            Self::SplitView => "split-view.json",
         }
     }
 
@@ -41,6 +53,10 @@ impl PayloadKind {
             Self::Theme => b"BMSDEV04",
             Self::Commands => b"BMSDEV05",
             Self::Sidebar => b"BMSDEV06",
+            Self::Gestures => b"BMSDEV07",
+            Self::TabActions => b"BMSDEV08",
+            Self::AutoHide => b"BMSDEV09",
+            Self::SplitView => b"BMSDEV10",
         }
     }
 
@@ -52,6 +68,10 @@ impl PayloadKind {
             Self::Theme => Some(("ui.theme", "chrome-theme")),
             Self::Commands => Some(("ui.command", "chrome-commands")),
             Self::Sidebar => Some(("ui.sidebar", "chrome-sidebar")),
+            Self::Gestures => Some(("ui.gestures", "mouse-gestures")),
+            Self::TabActions => Some(("ui.tab-actions", "tab-actions")),
+            Self::AutoHide => Some(("ui.auto-hide", "bar-visibility")),
+            Self::SplitView => Some(("ui.split-view", "split-view")),
         }
     }
 

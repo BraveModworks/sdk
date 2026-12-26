@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "minStrokePx": 30,
+  "strokes": [
+    {
+      "path": [
+        "left"
+      ],
+      "action": "goBack"
+    },
+    {
+      "path": [
+        "right"
+      ],
+      "action": "goForward"
+    },
+    {
+      "path": [
+        "down",
+        "right"
+      ],
+      "action": "closeTab"
+    }
+  ],
+  "rocker": {
+    "leftThenRight": "goForward",
+    "rightThenLeft": "goBack"
+  },
+  "wheel": {
+    "up": "previousTab",
+    "down": "nextTab"
+  }
+}

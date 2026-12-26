@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.mouse-gestures",
+  "name": "Mouse gestures example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "gestures.json"
+  },
+  "capabilities": [
+    "ui.gestures"
+  ],
+  "slots": [
+    {
+      "id": "mouse-gestures",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT"
+}

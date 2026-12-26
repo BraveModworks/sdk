@@ -89,6 +89,13 @@ impl ThemePresets {
 }
 
 impl ThemeDefinition {
+    pub(crate) fn default_palette(&self) -> ThemePolicy {
+        match self {
+            Self::Static(palette, _) => *palette,
+            Self::Presets(presets) => presets.default_palette(),
+        }
+    }
+
     pub(crate) fn parse(
         bytes: &[u8],
         schema: Option<&FormSchema>,

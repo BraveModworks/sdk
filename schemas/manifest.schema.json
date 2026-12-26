@@ -56,7 +56,11 @@
             "toolbar.json",
             "theme.json",
             "commands.json",
-            "sidebar.json"
+            "sidebar.json",
+            "gestures.json",
+            "tab-actions.json",
+            "auto-hide.json",
+            "split-view.json"
           ]
         }
       }
@@ -76,7 +80,11 @@
           "ui.layout.toolbar",
           "ui.theme",
           "ui.command",
-          "ui.sidebar"
+          "ui.sidebar",
+          "ui.gestures",
+          "ui.tab-actions",
+          "ui.auto-hide",
+          "ui.split-view"
         ]
       }
     },
@@ -101,7 +109,11 @@
               "chrome-commands",
               "chrome-sidebar",
               "chrome-theme.surface",
-              "chrome-theme.accent"
+              "chrome-theme.accent",
+              "mouse-gestures",
+              "tab-actions",
+              "bar-visibility",
+              "split-view"
             ]
           },
           "mode": {
@@ -380,6 +392,142 @@
           "const": [
             {
               "id": "chrome-sidebar",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "gestures.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.gestures",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.gestures"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "mouse-gestures",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "tab-actions.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.tab-actions",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.tab-actions"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "tab-actions",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "auto-hide.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.auto-hide",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.auto-hide"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "bar-visibility",
+              "mode": "exclusive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "entry": {
+          "properties": {
+            "path": {
+              "const": "split-view.json"
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "ui.split-view",
+              "settings.local"
+            ]
+          },
+          "contains": {
+            "const": "ui.split-view"
+          }
+        },
+        "slots": {
+          "const": [
+            {
+              "id": "split-view",
               "mode": "exclusive"
             }
           ]

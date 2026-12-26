@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "org.example.bar-auto-hide",
+  "name": "Bar auto-hide example",
+  "version": "0.1.0",
+  "sdk": ">=0.1.0 <0.2.0",
+  "entry": {
+    "kind": "declarative",
+    "path": "auto-hide.json"
+  },
+  "capabilities": [
+    "ui.auto-hide"
+  ],
+  "slots": [
+    {
+      "id": "bar-visibility",
+      "mode": "exclusive"
+    }
+  ],
+  "license": "MIT"
+}
