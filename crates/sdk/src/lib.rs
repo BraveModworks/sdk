@@ -9,10 +9,13 @@ use std::{
     path::Path,
 };
 
+pub mod actions;
+pub mod auto_hide;
 pub mod commands;
 mod entry;
 pub mod file_chooser;
 pub mod form_settings;
+pub mod gestures;
 pub mod github_repository;
 pub mod hooks;
 mod host_policies;
@@ -29,19 +32,25 @@ mod settings;
 pub mod sidebar;
 pub mod theme;
 pub mod theme_presets;
+use auto_hide::AutoHidePolicy;
 use commands::CommandPolicy;
 use entry::PayloadKind;
 use file_chooser::FileChooserPolicy;
+use gestures::GesturePolicy;
 use manifest::validate_entry;
 use policy_presets::PolicyDefinition;
 pub use settings::Setting;
 use settings::ValidatedSettings;
 use sidebar::SidebarPolicy;
+use split_view::SplitViewPolicy;
+use tab_actions::TabActionPolicy;
 pub use theme::{compose_theme, ThemeClaim, ThemePolicy};
 use theme_presets::ThemeDefinition;
 pub mod row_layout;
 pub mod row_policy;
 pub mod rows;
+pub mod split_view;
+pub mod tab_actions;
 pub mod tab_groups;
 pub mod toolbar;
 pub use mock::{MockHost, SettingValue};
@@ -105,6 +114,10 @@ enum ModEntry {
     Theme(ThemeDefinition),
     Commands(PolicyDefinition<CommandPolicy>),
     Sidebar(PolicyDefinition<SidebarPolicy>),
+    Gestures(PolicyDefinition<GesturePolicy>),
+    TabActions(PolicyDefinition<TabActionPolicy>),
+    AutoHide(PolicyDefinition<AutoHidePolicy>),
+    SplitView(PolicyDefinition<SplitViewPolicy>),
 }
 impl ValidatedMod {
     pub fn id(&self) -> &str {

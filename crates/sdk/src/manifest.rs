@@ -1,8 +1,8 @@
 //! Strict package identity, capability and payload consistency checks.
 use super::settings::{validate_settings, ValidatedSettings};
 use super::{
-    identifier, invalid, parse, CommandPolicy, FileChooserPolicy, ModEntry, PayloadKind, SdkError,
-    SidebarPolicy, ThemeClaim, ToolbarPolicy, ValidatedMod, SDK_VERSION,
+    identifier, invalid, parse, ModEntry, PayloadKind, SdkError, ThemeClaim, ValidatedMod,
+    SDK_VERSION,
 };
 use semver::Version;
 use serde::Deserialize;
@@ -244,39 +244,8 @@ fn validate_host_policy(
             "host policy settings require grouped schema version 2",
         ));
     }
-    let schema = settings.grouped.as_deref();
-    let path = kind.path();
-    use super::PolicyDefinition;
-    let entry = match kind {
-        PayloadKind::FileChooser => ModEntry::FileChooser(PolicyDefinition::parse(
-            payload,
-            path,
-            schema,
-            FileChooserPolicy::validate,
-        )?),
-        PayloadKind::Toolbar => ModEntry::Toolbar(PolicyDefinition::parse(
-            payload,
-            path,
-            schema,
-            ToolbarPolicy::validate,
-        )?),
-        PayloadKind::Theme => {
-            ModEntry::Theme(super::ThemeDefinition::parse(payload, schema, theme_claim)?)
-        }
-        PayloadKind::Commands => ModEntry::Commands(PolicyDefinition::parse(
-            payload,
-            path,
-            schema,
-            CommandPolicy::validate,
-        )?),
-        PayloadKind::Sidebar => ModEntry::Sidebar(PolicyDefinition::parse(
-            payload,
-            path,
-            schema,
-            SidebarPolicy::validate,
-        )?),
-        PayloadKind::Tabs => return Err(invalid("expected host-owned policy")),
-    };
+    let entry =
+        ModEntry::parse_host_policy(kind, payload, settings.grouped.as_deref(), theme_claim)?;
     Ok(ValidatedMod {
         id: m.id,
         name: m.name,

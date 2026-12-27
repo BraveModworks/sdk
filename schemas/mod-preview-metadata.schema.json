@@ -41,7 +41,7 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*\\.bmsdev$"
         },
         "format": {
-          "enum": ["BMSDEV01", "BMSDEV02", "BMSDEV03", "BMSDEV04", "BMSDEV05", "BMSDEV06"]
+          "enum": ["BMSDEV01", "BMSDEV02", "BMSDEV03", "BMSDEV04", "BMSDEV05", "BMSDEV06", "BMSDEV07", "BMSDEV08", "BMSDEV09", "BMSDEV10"]
         },
         "bytes": {
           "type": "integer",

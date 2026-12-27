@@ -1,7 +1,7 @@
 use bms_sdk::{
     inspect_file, load_directory,
     project::{create_project, ProjectSpec},
-    replay_file, verify_file, write_package, MockHost,
+    replay_file, verify_file, write_package, MockHost, PreviewPolicy,
 };
 use std::{env, path::Path, process::ExitCode};
 
@@ -76,7 +76,7 @@ fn run(args: &[std::ffi::OsString]) -> Result<(), String> {
             test_mock(dirs)
         }
         _ => Err(
-            "Usage: bms init <template> <new-directory> <repository-url|owner/repo> <name> <license> | bms repository-id <repository-url|owner/repo> | bms lint <directory> | bms settings-lint <schema.json> | bms test --host mock <directory> [directory ...] | bms test --host mock <directory> --scenario <fixture.json> | bms pack <directory> <new-output.bmsdev> | bms verify <bundle.bmsdev> | bms inspect <bundle.bmsdev> | bms <chooser-policy|toolbar-policy|theme-policy|commands-policy|sidebar-policy> <bundle.bmsdev>".into(),
+            "Usage: bms init <template> <new-directory> <repository-url|owner/repo> <name> <license> | bms repository-id <repository-url|owner/repo> | bms lint <directory> | bms settings-lint <schema.json> | bms test --host mock <directory> [directory ...] | bms test --host mock <directory> --scenario <fixture.json> | bms pack <directory> <new-output.bmsdev> | bms verify <bundle.bmsdev> | bms inspect <bundle.bmsdev> | bms <chooser-policy|toolbar-policy|theme-policy|commands-policy|sidebar-policy|gestures-policy|tab-actions-policy|auto-hide-policy|split-view-policy> <bundle.bmsdev>".into(),
         ),
     }
 }
@@ -119,66 +119,62 @@ fn init_project(
     Ok(())
 }
 
+fn describe(policy: &PreviewPolicy) -> String {
+    match policy {
+        PreviewPolicy::FileChooser(_) => "host file chooser policy only".into(),
+        PreviewPolicy::Toolbar(policy) => format!(
+            "toolbar gap={} padding={}",
+            policy.button_gap_px, policy.horizontal_padding_px
+        ),
+        PreviewPolicy::Theme(_) => "host theme policy only".into(),
+        PreviewPolicy::Commands(policy) => {
+            format!("{} host command buttons", policy.buttons.len())
+        }
+        PreviewPolicy::Sidebar(policy) => {
+            format!("{} sidebar blocks; panel closed", policy.blocks.len())
+        }
+        PreviewPolicy::Gestures(policy) => format!(
+            "{} strokes; rocker={} wheel={}",
+            policy.strokes.len(),
+            policy.rocker.is_some(),
+            policy.wheel.is_some()
+        ),
+        PreviewPolicy::TabActions(policy) => format!(
+            "tab double-click={} wheel={}",
+            policy.double_click.is_some(),
+            policy.wheel.is_some()
+        ),
+        PreviewPolicy::AutoHide(policy) => format!(
+            "{} auto-hide regions; bars start visible",
+            policy.regions.len()
+        ),
+        PreviewPolicy::SplitView(policy) => {
+            format!("split view for up to {} tabs", policy.max_tabs)
+        }
+    }
+}
+
 fn test_mock(dirs: &[std::ffi::OsString]) -> Result<(), String> {
     let mut mock = MockHost::default();
     let mut active = None;
     for dir in dirs {
         let package = load_directory(Path::new(dir)).map_err(|e| e.to_string())?;
         let id = package.id().to_owned();
-        let expected = package.layout();
-        let chooser = package
-            .file_chooser()
-            .or_else(|| package.file_chooser_presets().map(|p| *p.default_policy()));
-        let toolbar = package
-            .toolbar()
-            .or_else(|| package.toolbar_presets().map(|p| *p.default_policy()));
-        let theme = package
-            .theme()
-            .or_else(|| package.theme_presets().map(|p| p.default_palette()));
-        let commands = package
-            .commands()
-            .or_else(|| package.commands_presets().map(|p| p.default_policy()))
-            .cloned();
-        let sidebar = package
-            .sidebar()
-            .or_else(|| package.sidebar_presets().map(|p| p.default_policy()))
-            .cloned();
+        let layout = package.layout();
+        let policy = package.default_policy();
         mock.enable(package).map_err(|e| e.to_string())?;
-        if mock.layout() != expected
-            || mock.file_chooser() != chooser
-            || mock.toolbar() != toolbar
-            || mock.theme(false, false) != theme
-            || mock.commands() != commands.as_ref()
-            || mock.sidebar() != sidebar.as_ref()
+        if mock.layout() != layout
+            || mock.preview_policy(false, false) != policy
+            || mock.preview_policy(true, false).is_some()
             || mock.visible_sidebar(false).is_some()
         {
-            return Err("mock layout mismatch".into());
+            return Err("mock policy mismatch".into());
         }
-        if chooser.is_some() {
-            println!("Mock enabled {id}: host file chooser policy only");
-        } else if let Some(policy) = toolbar {
-            println!(
-                "Mock enabled {id}: toolbar gap={} padding={}",
-                policy.button_gap_px, policy.horizontal_padding_px
-            );
-        } else if theme.is_some() {
-            println!("Mock enabled {id}: host theme policy only");
-        } else if let Some(policy) = commands {
-            println!(
-                "Mock enabled {id}: {} host command buttons",
-                policy.buttons.len()
-            );
-        } else if let Some(policy) = sidebar {
-            println!(
-                "Mock enabled {id}: {} sidebar blocks; panel closed",
-                policy.blocks.len()
-            );
-        } else {
-            println!(
-                "Mock enabled {id}: height={} gap={}",
-                expected.tab_height_px, expected.tab_gap_px
-            );
-        }
+        let summary = policy.as_ref().map_or_else(
+            || format!("height={} gap={}", layout.tab_height_px, layout.tab_gap_px),
+            describe,
+        );
+        println!("Mock enabled {id}: {summary}");
         active = Some(id);
     }
     mock.disable(&active.ok_or("no mod")?)

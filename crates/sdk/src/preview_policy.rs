@@ -1,7 +1,9 @@
 //! Resolved synthetic host declarations; never consent or native commands.
 use crate::{
-    commands::CommandPolicy, file_chooser::FileChooserPolicy, sidebar::SidebarPolicy,
-    theme::ThemePolicy, toolbar::ToolbarPolicy, MockHost,
+    auto_hide::AutoHidePolicy, commands::CommandPolicy, file_chooser::FileChooserPolicy,
+    gestures::GesturePolicy, sidebar::SidebarPolicy, split_view::SplitViewPolicy,
+    tab_actions::TabActionPolicy, theme::ThemePolicy, toolbar::ToolbarPolicy, MockHost, ModEntry,
+    ValidatedMod,
 };
 use serde::Serialize;
 
@@ -15,6 +17,28 @@ pub enum PreviewPolicy {
     Theme(ThemePolicy),
     Commands(CommandPolicy),
     Sidebar(SidebarPolicy),
+    Gestures(GesturePolicy),
+    TabActions(TabActionPolicy),
+    AutoHide(AutoHidePolicy),
+    SplitView(SplitViewPolicy),
+}
+
+impl ValidatedMod {
+    /// The policy that the declared defaults select. Tab layouts have none.
+    pub fn default_policy(&self) -> Option<PreviewPolicy> {
+        Some(match &self.entry {
+            ModEntry::Tabs(_) => return None,
+            ModEntry::FileChooser(policy) => PreviewPolicy::FileChooser(*policy.default_policy()),
+            ModEntry::Toolbar(policy) => PreviewPolicy::Toolbar(*policy.default_policy()),
+            ModEntry::Theme(theme) => PreviewPolicy::Theme(theme.default_palette()),
+            ModEntry::Commands(policy) => PreviewPolicy::Commands(policy.default_policy().clone()),
+            ModEntry::Sidebar(policy) => PreviewPolicy::Sidebar(policy.default_policy().clone()),
+            ModEntry::Gestures(policy) => PreviewPolicy::Gestures(policy.default_policy().clone()),
+            ModEntry::TabActions(policy) => PreviewPolicy::TabActions(*policy.default_policy()),
+            ModEntry::AutoHide(policy) => PreviewPolicy::AutoHide(policy.default_policy().clone()),
+            ModEntry::SplitView(policy) => PreviewPolicy::SplitView(*policy.default_policy()),
+        })
+    }
 }
 
 impl MockHost {
@@ -40,6 +64,20 @@ impl MockHost {
         if let Some(policy) = self.commands() {
             return Some(PreviewPolicy::Commands(policy.clone()));
         }
-        self.sidebar().cloned().map(PreviewPolicy::Sidebar)
+        if let Some(policy) = self.sidebar() {
+            return Some(PreviewPolicy::Sidebar(policy.clone()));
+        }
+        if let Some(policy) = self.gestures(private) {
+            return Some(PreviewPolicy::Gestures(policy.clone()));
+        }
+        if let Some(policy) = self.tab_actions(private) {
+            return Some(PreviewPolicy::TabActions(*policy));
+        }
+        if let Some(policy) = self.auto_hide(private) {
+            return Some(PreviewPolicy::AutoHide(policy.clone()));
+        }
+        self.split_view(private)
+            .copied()
+            .map(PreviewPolicy::SplitView)
     }
 }

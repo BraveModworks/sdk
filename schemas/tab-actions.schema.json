@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS host tab mouse action policy",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/fixed"
+    },
+    {
+      "$ref": "#/$defs/presets"
+    }
+  ],
+  "$defs": {
+    "fixed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "doubleClick": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "closeTab",
+                "reload",
+                "scrollToTop"
+              ]
+            },
+            "includePinned": {
+              "type": "boolean"
+            }
+          }
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minIntervalMs"
+          ],
+          "properties": {
+            "minIntervalMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            },
+            "wrap": {
+              "type": "boolean"
+            },
+            "reverse": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "doubleClick"
+          ]
+        },
+        {
+          "required": [
+            "wheel"
+          ]
+        }
+      ]
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "setting",
+        "presets"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "setting": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+        },
+        "presets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "policy"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "policy": {
+                "$ref": "#/$defs/fixed"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

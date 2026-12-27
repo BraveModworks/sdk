@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertTabActionsStock",
+      "private": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertTabActions",
+      "policy": {
+        "schemaVersion": 1,
+        "doubleClick": {
+          "action": "closeTab",
+          "includePinned": false
+        },
+        "wheel": {
+          "minIntervalMs": 80,
+          "wrap": false,
+          "reverse": false
+        }
+      }
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "doubleClick",
+        "pinned": false,
+        "onButton": false
+      },
+      "decision": {
+        "type": "run",
+        "action": "closeTab"
+      }
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "doubleClick",
+        "pinned": true,
+        "onButton": false
+      },
+      "decision": null
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "doubleClick",
+        "pinned": false,
+        "onButton": true
+      },
+      "decision": null
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "wheel",
+        "direction": "down",
+        "sinceLastSwitchMs": 200,
+        "active": 0,
+        "count": 3,
+        "stripScrolls": false
+      },
+      "decision": {
+        "type": "activate",
+        "index": 1
+      }
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "wheel",
+        "direction": "down",
+        "sinceLastSwitchMs": 200,
+        "active": 2,
+        "count": 3,
+        "stripScrolls": false
+      },
+      "decision": null
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "wheel",
+        "direction": "down",
+        "sinceLastSwitchMs": 20,
+        "active": 0,
+        "count": 3,
+        "stripScrolls": false
+      },
+      "decision": null
+    },
+    {
+      "op": "assertTabDecision",
+      "input": {
+        "type": "wheel",
+        "direction": "down",
+        "sinceLastSwitchMs": 200,
+        "active": 0,
+        "count": 3,
+        "stripScrolls": true
+      },
+      "decision": null
+    },
+    {
+      "op": "assertTabActionsStock",
+      "private": true
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertTabActionsStock",
+      "private": false
+    }
+  ]
+}

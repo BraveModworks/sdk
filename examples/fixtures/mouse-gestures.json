@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertGesturesStock",
+      "private": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertGestures",
+      "policy": {
+        "schemaVersion": 1,
+        "minStrokePx": 30,
+        "strokes": [
+          {
+            "path": [
+              "left"
+            ],
+            "action": "goBack"
+          },
+          {
+            "path": [
+              "right"
+            ],
+            "action": "goForward"
+          },
+          {
+            "path": [
+              "down",
+              "right"
+            ],
+            "action": "closeTab"
+          }
+        ],
+        "rocker": {
+          "leftThenRight": "goForward",
+          "rightThenLeft": "goBack"
+        },
+        "wheel": {
+          "up": "previousTab",
+          "down": "nextTab"
+        }
+      }
+    },
+    {
+      "op": "assertGestureAction",
+      "input": {
+        "type": "stroke",
+        "points": [
+          [
+            400,
+            300
+          ],
+          [
+            360,
+            302
+          ],
+          [
+            310,
+            305
+          ]
+        ]
+      },
+      "action": "goBack"
+    },
+    {
+      "op": "assertGestureAction",
+      "input": {
+        "type": "stroke",
+        "points": [
+          [
+            400,
+            300
+          ],
+          [
+            402,
+            360
+          ],
+          [
+            404,
+            390
+          ],
+          [
+            470,
+            392
+          ]
+        ]
+      },
+      "action": "closeTab"
+    },
+    {
+      "op": "assertGestureAction",
+      "input": {
+        "type": "stroke",
+        "points": [
+          [
+            400,
+            300
+          ],
+          [
+            404,
+            303
+          ]
+        ]
+      },
+      "action": null
+    },
+    {
+      "op": "assertGestureAction",
+      "input": {
+        "type": "stroke",
+        "points": [
+          [
+            400,
+            300
+          ],
+          [
+            340,
+            240
+          ]
+        ]
+      },
+      "action": null
+    },
+    {
+      "op": "assertGestureAction",
+      "input": {
+        "type": "rocker",
+        "held": "right"
+      },
+      "action": "goBack"
+    },
+    {
+      "op": "assertGestureAction",
+      "input": {
+        "type": "wheel",
+        "direction": "down"
+      },
+      "action": "nextTab"
+    },
+    {
+      "op": "assertGesturesStock",
+      "private": true
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertGesturesStock",
+      "private": false
+    }
+  ]
+}

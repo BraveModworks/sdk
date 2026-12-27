@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertSplitViewStock",
+      "private": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertSplitView",
+      "policy": {
+        "schemaVersion": 1,
+        "layout": "grid",
+        "maxTabs": 4,
+        "gapPx": 4,
+        "minTileWidthPx": 320,
+        "minTileHeightPx": 200,
+        "swapByDrag": true
+      }
+    },
+    {
+      "op": "assertSplitTiles",
+      "area": {
+        "widthPx": 1204,
+        "heightPx": 804
+      },
+      "tabs": 4,
+      "tiles": [
+        {
+          "xPx": 0,
+          "yPx": 0,
+          "widthPx": 600,
+          "heightPx": 400
+        },
+        {
+          "xPx": 604,
+          "yPx": 0,
+          "widthPx": 600,
+          "heightPx": 400
+        },
+        {
+          "xPx": 0,
+          "yPx": 404,
+          "widthPx": 600,
+          "heightPx": 400
+        },
+        {
+          "xPx": 604,
+          "yPx": 404,
+          "widthPx": 600,
+          "heightPx": 400
+        }
+      ]
+    },
+    {
+      "op": "assertSplitTiles",
+      "area": {
+        "widthPx": 1204,
+        "heightPx": 804
+      },
+      "tabs": 3,
+      "tiles": [
+        {
+          "xPx": 0,
+          "yPx": 0,
+          "widthPx": 600,
+          "heightPx": 400
+        },
+        {
+          "xPx": 604,
+          "yPx": 0,
+          "widthPx": 600,
+          "heightPx": 400
+        },
+        {
+          "xPx": 0,
+          "yPx": 404,
+          "widthPx": 1204,
+          "heightPx": 400
+        }
+      ]
+    },
+    {
+      "op": "assertSplitTiles",
+      "area": {
+        "widthPx": 600,
+        "heightPx": 804
+      },
+      "tabs": 4,
+      "tiles": null
+    },
+    {
+      "op": "assertSplitTiles",
+      "area": {
+        "widthPx": 1204,
+        "heightPx": 804
+      },
+      "tabs": 2,
+      "tiles": null
+    },
+    {
+      "op": "assertSplitSwap",
+      "tabs": 3,
+      "from": 0,
+      "to": 2,
+      "order": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "op": "assertSplitViewStock",
+      "private": true
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertSplitViewStock",
+      "private": false
+    }
+  ]
+}

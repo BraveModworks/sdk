@@ -8,7 +8,11 @@
     "ui.layout.toolbar",
     "ui.theme",
     "ui.command",
-    "ui.sidebar"
+    "ui.sidebar",
+    "ui.gestures",
+    "ui.tab-actions",
+    "ui.auto-hide",
+    "ui.split-view"
   ],
   "commands": [
     {
@@ -80,12 +84,40 @@
       "en": "Inspect the validated static or version 2 preset sidebar policy without activation.",
       "pt": "Inspeciona a política validada de painel lateral, estática ou de predefinições de versão 2, sem ativação.",
       "syntax": "bms sidebar-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated static or version 2 preset mouse gesture policy without activation.",
+      "pt": "Inspeciona a política validada de gestos do rato, estática ou de predefinições de versão 2, sem ativação.",
+      "syntax": "bms gestures-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated static or version 2 preset tab mouse action policy without activation.",
+      "pt": "Inspeciona a política validada de ações do rato nos separadores, estática ou de predefinições de versão 2, sem ativação.",
+      "syntax": "bms tab-actions-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated static or version 2 preset bar auto-hide policy without activation.",
+      "pt": "Inspeciona a política validada de ocultação automática das barras, estática ou de predefinições de versão 2, sem ativação.",
+      "syntax": "bms auto-hide-policy <bundle.bmsdev>"
+    },
+    {
+      "en": "Inspect the validated static or version 2 preset split view policy without activation.",
+      "pt": "Inspeciona a política validada de vista dividida, estática ou de predefinições de versão 2, sem ativação.",
+      "syntax": "bms split-view-policy <bundle.bmsdev>"
     }
   ],
   "files": [
     {
       "path": "examples/LICENSE",
       "sha256": "e47a05028265678f1b0a7872e79c6fc0aa698de312585185f74f1464630f32ad"
+    },
+    {
+      "path": "examples/bar-auto-hide/auto-hide.json",
+      "sha256": "5bac9adc150c1313e9629c1562232f018d525fd643a4dec8f545f954bfeecbc3"
+    },
+    {
+      "path": "examples/bar-auto-hide/manifest.json",
+      "sha256": "60f4fa9e9accf9e9ecfa1a0cfa8aed0ee260a37cb7b5182a231b7acdd557675a"
     },
     {
       "path": "examples/chrome-commands/commands.json",
@@ -124,6 +156,10 @@
       "sha256": "46c691a3b4f9f622e70e78667b09be09b76e92b84c1b818670e3979c084b4261"
     },
     {
+      "path": "examples/fixtures/bar-auto-hide.json",
+      "sha256": "f7132d65e4ce3c26969d7cd004c1f0b4e7985f6ce884c6a12a97c95d78c58911"
+    },
+    {
       "path": "examples/fixtures/chrome-commands.json",
       "sha256": "1a518e2f8d0bc27f3822e999b18b9bf198d36a4bed95e19863bdabb7a653091e"
     },
@@ -140,12 +176,32 @@
       "sha256": "dbc46dced4c79bc2cb42fb59768b4e44ae769c46cb0c566150e0f41eb14ae3d9"
     },
     {
+      "path": "examples/fixtures/mouse-gestures.json",
+      "sha256": "38d429caa9738481280c4df78b8893c365487fed54432170169f9f4ba6c826a3"
+    },
+    {
       "path": "examples/fixtures/reading-sidebar.json",
       "sha256": "12dfc0ce5938ea563a32707beb77016e25af1d4eff62b74838f53d2000e4c4bd"
     },
     {
+      "path": "examples/fixtures/split-tiles.json",
+      "sha256": "1984a2457c7922830bf8a6b31e0b92f9e7221e9dec5e83b0e2d386a6f2300fe1"
+    },
+    {
+      "path": "examples/fixtures/tab-mouse-actions.json",
+      "sha256": "5345d17a17729bdaaa5680080dc4010986bf3851865528da1d34bc8ca5b65a1f"
+    },
+    {
       "path": "examples/fixtures/toolbar-spacing.json",
       "sha256": "cdd8281a6652d7b02bb845c1946de09bd6070ecbbaef1f385e23f2e3b8171ef9"
+    },
+    {
+      "path": "examples/mouse-gestures/gestures.json",
+      "sha256": "35cb20a8ca978b4f255115f121d7dd31f88f60e9549e55fb50525e5df78bbc0b"
+    },
+    {
+      "path": "examples/mouse-gestures/manifest.json",
+      "sha256": "e40383cbc8667d08834614ed7ac4788e9005ea12f2d39d0d3eeb9a9651c09ef3"
     },
     {
       "path": "examples/reading-sidebar/manifest.json",
@@ -154,6 +210,22 @@
     {
       "path": "examples/reading-sidebar/sidebar.json",
       "sha256": "ba9b961bf708a6a4332538507e422f63562a1bb5a7e42cb7e88a74f82421518b"
+    },
+    {
+      "path": "examples/split-tiles/manifest.json",
+      "sha256": "b43a8d85f425dd5dd9b531445d9c52140d7c24e741226845e4a4c6d161da581b"
+    },
+    {
+      "path": "examples/split-tiles/split-view.json",
+      "sha256": "118ddc2dc18dccf436660e62d6651f9d8cf73fc6e1726f6a9dca1390f2b832e1"
+    },
+    {
+      "path": "examples/tab-mouse-actions/manifest.json",
+      "sha256": "47315e71753b6be2a37f5ce95f41a543be1d92d0e63b22260fc6bcf3fb0db6e1"
+    },
+    {
+      "path": "examples/tab-mouse-actions/tab-actions.json",
+      "sha256": "835adfc3399bc8a05607ff262aa82fc4d0914a538a8d6a136d3490fbaf634c9b"
     },
     {
       "path": "examples/toolbar-spacing/manifest.json",
@@ -168,6 +240,10 @@
       "sha256": "e47a05028265678f1b0a7872e79c6fc0aa698de312585185f74f1464630f32ad"
     },
     {
+      "path": "schemas/auto-hide.schema.json",
+      "sha256": "85b5611177c4919c1d48b86a0dcbac74c1a7c4b300a558badc21084ff65c0ce4"
+    },
+    {
       "path": "schemas/commands.schema.json",
       "sha256": "5667e599c04016ffa807a64aac6c39ab28bcfa9a1902033ab870451fc71d04d0"
     },
@@ -176,16 +252,20 @@
       "sha256": "a8b2e6b15b48ee210094fdee21e546f3b44dec4c458c4494b3a13c3b6f6c3ce2"
     },
     {
+      "path": "schemas/gestures.schema.json",
+      "sha256": "6f8a2d95be8287fc9613bb7f1f2b3d13f114d76357abfe1f4344b560b9338793"
+    },
+    {
       "path": "schemas/layout.schema.json",
       "sha256": "de0f8e89610185fe776dab60c63171a403c937da8e129f91a33e32ea9be35c8d"
     },
     {
       "path": "schemas/manifest.schema.json",
-      "sha256": "1591deffde4ebba8625401b9b46b6fc047e851dcaad1bd5ead128fc06ed4d0aa"
+      "sha256": "6324c84539780edd8f36f800876559680eaf4bf585f972d0631848c294cafb84"
     },
     {
       "path": "schemas/mock-fixture.schema.json",
-      "sha256": "e1192ac1362d1319bbe8c6f5355b37ef09e4ea00b2ddb26eefc27cbae7ad6907"
+      "sha256": "a70f324ed7906411ae8c88afebe50dac0408a440bd2caf44844d7705179762a6"
     },
     {
       "path": "schemas/mod-listing.schema.json",
@@ -193,7 +273,7 @@
     },
     {
       "path": "schemas/mod-preview-metadata.schema.json",
-      "sha256": "77aa105ebcb370ad936a2a86d7846a3197a6db841e28d1f33f865c7e39034413"
+      "sha256": "8665b3a3bee4752db022b60c8e0d6bcd1092263d8078fcee211ef1dc2662439d"
     },
     {
       "path": "schemas/settings.schema.json",
@@ -202,6 +282,14 @@
     {
       "path": "schemas/sidebar.schema.json",
       "sha256": "0f5f5eb6efbed1f94604651cca5fa0bbbcbe714616c3ede7a9a7b5395ab28b7f"
+    },
+    {
+      "path": "schemas/split-view.schema.json",
+      "sha256": "1c324652d31f3238da3ccdd21dddf1c7a9ca5011ee064872b180d0b1f7b4a7fa"
+    },
+    {
+      "path": "schemas/tab-actions.schema.json",
+      "sha256": "8273ad3186a58c265ace13c2beb268079018964e4708028fcb6e238f527ebe1c"
     },
     {
       "path": "schemas/theme.schema.json",
@@ -213,12 +301,12 @@
     }
   ],
   "review": {
-    "en": "Refresh the offline author contract for SDK 0.1.0. All six templates support grouped v2 preview settings with optional en-US, pt-PT, es and de translations; host policy inspectors expose validated schemas and defaults without native authority. All five host policies support v2 alternatives bound to an unconditional choice or select setting, resolved by the mock and local manager. CSS textareas accept bounded literal declarations; the manager checks non-default fonts against the installed fonts on Windows and Linux; both remain inert preview data. New projects use public GitHub repository IDs while legacy IDs remain valid offline. The local manager supports enrolled profile namespaces and normalizes selected PNG, JPEG and static WebP images to static PNG within byte and pixel limits. Offline tab-strip policies support up to 512 tabs and 255 groups with compressed row placement, held-tab drag, member reorder animation, and optional maxMembers or maxMembersSetting limits (2-512). The manifest schema and guide cover shared-v1 surface and accent slots for static themes without settings. Each fallback and the combined palette must meet contrast limits. One package covers windows-x64 and linux-x64: packing stores LF line endings, so every system gives the same digest, and listings can name both platforms. Live use requires a grant and a verified host, which Linux doesn't have yet.",
-    "pt": "Atualiza o contrato de autoria offline para o SDK 0.1.0. Os seis modelos suportam definições agrupadas v2 em pré-visualização com traduções opcionais em en-US, pt-PT, es e de; os inspetores de políticas expõem esquemas e predefinições validados sem autoridade nativa. As cinco políticas do anfitrião suportam alternativas v2 ligadas a uma definição incondicional choice ou select, resolvidas no simulador e no gestor local. As caixas CSS aceitam declarações literais limitadas e o gestor valida tipos de letra não predefinidos com os que estão instalados no Windows e no Linux, ambos apenas em pré-visualização. Novos projetos usam IDs de repositórios públicos do GitHub; IDs anteriores continuam válidos offline. O gestor local suporta espaços de perfis registados e normaliza imagens PNG, JPEG e WebP estático para PNG estático. As políticas de separadores suportam até 512 separadores e 255 grupos com disposição comprimida, arrasto com separadores fixos, animação de reordenação e limites opcionais maxMembers ou maxMembersSetting (2–512). O esquema do manifesto e o guia descrevem as opções shared-v1 de superfície e destaque para temas estáticos sem definições. Cada paleta individual e a paleta combinada têm de respeitar os limites de contraste. Um só pacote abrange windows-x64 e linux-x64: o empacotamento guarda terminações de linha LF, por isso todos os sistemas produzem o mesmo hash, e as fichas podem indicar as duas plataformas. O uso real exige permissão e anfitrião verificado, que ainda não existe no Linux."
+    "en": "Refresh the offline author contract for SDK 0.1.0. Four new host-owned policies bring ten templates in total: mouse gestures, tab mouse actions, bar auto-hide and split view for three or four tabs. Each has its own capability, exclusive slot, bundle format, inspection command and mock fixture steps that check behavior. Actions name Brave's own commands and never carry URLs, page data or code. Bars always stay visible after a site change and during prompts, warnings and keyboard use. No Brave host applies the new policies yet. All ten templates support grouped v2 preview settings with optional en-US, pt-PT, es and de translations. All nine host policies support v2 alternatives bound to an unconditional choice or select setting, resolved by the mock. New projects use public GitHub repository IDs while legacy IDs remain valid offline. Offline tab-strip policies support up to 512 tabs and 255 groups, held-tab drag, member reorder animation and optional maxMembers or maxMembersSetting limits (2-512). Static themes without settings can use the shared-v1 surface and accent slots within contrast limits. One package covers windows-x64 and linux-x64 with the same digest. Live use requires a grant and a verified host, which Linux doesn't have yet.",
+    "pt": "Atualiza o contrato de autoria offline para o SDK 0.1.0. Quatro novas políticas do anfitrião elevam o total para dez modelos: gestos do rato, ações do rato nos separadores, ocultação automática das barras e vista dividida para três ou quatro separadores. Cada uma tem a sua capacidade, espaço exclusivo, formato de pacote, comando de inspeção e passos de teste que verificam o comportamento. As ações indicam comandos do próprio Brave e nunca incluem URLs, dados de páginas ou código. As barras ficam sempre visíveis depois de mudar de site e durante pedidos, avisos e uso do teclado. Nenhum anfitrião Brave aplica ainda as novas políticas. Os dez modelos suportam definições agrupadas v2 em pré-visualização, com traduções opcionais em en-US, pt-PT, es e de. As nove políticas do anfitrião suportam alternativas v2 ligadas a uma definição incondicional choice ou select, resolvidas no simulador. Novos projetos usam IDs de repositórios públicos do GitHub; IDs anteriores continuam válidos offline. As políticas de separadores suportam até 512 separadores e 255 grupos, arrasto com separadores fixos, animação de reordenação e limites opcionais maxMembers ou maxMembersSetting (2–512). Temas estáticos sem definições podem usar os espaços shared-v1 de superfície e destaque dentro dos limites de contraste. Um só pacote abrange windows-x64 e linux-x64 com o mesmo hash. O uso real exige permissão e anfitrião verificado, que ainda não existe no Linux."
   },
   "schemaVersion": 1,
   "sdkVersion": "0.1.0",
-  "sourceFingerprint": "db7a27b32c8ba9793a773566397bbb324910115a4009262b73dac46e7a7fa709",
+  "sourceFingerprint": "4c1016acc7aeddafa4cab76838b3b60b1248c716c03889cc7c16c89c3c54c92d",
   "templates": [
     {
       "capability": "ui.layout.tabs",
@@ -267,6 +355,38 @@
       "slot": "file-chooser",
       "slug": "file-chooser",
       "template": "file-chooser"
+    },
+    {
+      "capability": "ui.gestures",
+      "folder": "mouse-gestures",
+      "payload": "gestures",
+      "slot": "mouse-gestures",
+      "slug": "gestures",
+      "template": "gestures"
+    },
+    {
+      "capability": "ui.tab-actions",
+      "folder": "tab-mouse-actions",
+      "payload": "tab-actions",
+      "slot": "tab-actions",
+      "slug": "tab-actions",
+      "template": "tab-actions"
+    },
+    {
+      "capability": "ui.auto-hide",
+      "folder": "bar-auto-hide",
+      "payload": "auto-hide",
+      "slot": "bar-visibility",
+      "slug": "auto-hide",
+      "template": "auto-hide"
+    },
+    {
+      "capability": "ui.split-view",
+      "folder": "split-tiles",
+      "payload": "split-view",
+      "slot": "split-view",
+      "slug": "split-view",
+      "template": "split-view"
     }
   ]
 }

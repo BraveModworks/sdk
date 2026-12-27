@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "op": "assertAutoHideStock",
+      "private": false
+    },
+    {
+      "op": "enable"
+    },
+    {
+      "op": "assertAutoHide",
+      "policy": {
+        "schemaVersion": 1,
+        "regions": [
+          "toolbar",
+          "bookmarkBar"
+        ],
+        "revealZonePx": 4,
+        "revealDelayMs": 100,
+        "hideDelayMs": 600
+      }
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 0,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 600,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": false
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 700,
+        "pointerPx": 2,
+        "regionHeightPx": 76
+      },
+      "visible": false
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 800,
+        "pointerPx": 2,
+        "regionHeightPx": 76
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 900,
+        "pointerPx": 60,
+        "regionHeightPx": 76
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 1000,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 1600,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": false
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 1700,
+        "pointerPx": 300,
+        "regionHeightPx": 76,
+        "holds": [
+          "permissionPrompt"
+        ]
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 1800,
+        "pointerPx": 300,
+        "regionHeightPx": 76,
+        "originChanged": true
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 4700,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 4800,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": true
+    },
+    {
+      "op": "observeAutoHide",
+      "observation": {
+        "atMs": 5400,
+        "pointerPx": 300,
+        "regionHeightPx": 76
+      },
+      "visible": false
+    },
+    {
+      "op": "assertAutoHideStock",
+      "private": true
+    },
+    {
+      "op": "disable"
+    },
+    {
+      "op": "assertAutoHideStock",
+      "private": false
+    }
+  ]
+}

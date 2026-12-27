@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMS host mouse gesture policy",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/fixed"
+    },
+    {
+      "$ref": "#/$defs/presets"
+    }
+  ],
+  "$defs": {
+    "action": {
+      "enum": [
+        "goBack",
+        "goForward",
+        "reload",
+        "newTab",
+        "closeTab",
+        "reopenClosedTab",
+        "previousTab",
+        "nextTab",
+        "scrollToTop",
+        "scrollToBottom"
+      ]
+    },
+    "fixed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "minStrokePx"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "minStrokePx": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "strokes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "action"
+            ],
+            "properties": {
+              "path": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "enum": [
+                    "up",
+                    "down",
+                    "left",
+                    "right"
+                  ]
+                }
+              },
+              "action": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          }
+        },
+        "rocker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "leftThenRight",
+            "rightThenLeft"
+          ],
+          "properties": {
+            "leftThenRight": {
+              "$ref": "#/$defs/action"
+            },
+            "rightThenLeft": {
+              "$ref": "#/$defs/action"
+            }
+          }
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "up",
+            "down"
+          ],
+          "properties": {
+            "up": {
+              "$ref": "#/$defs/action"
+            },
+            "down": {
+              "$ref": "#/$defs/action"
+            }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "strokes"
+          ]
+        },
+        {
+          "required": [
+            "rocker"
+          ]
+        },
+        {
+          "required": [
+            "wheel"
+          ]
+        }
+      ]
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "setting",
+        "presets"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "setting": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+        },
+        "presets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "policy"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "policy": {
+                "$ref": "#/$defs/fixed"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

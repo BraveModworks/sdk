@@ -11,6 +11,10 @@ pub(crate) enum Kind {
     Theme,
     Commands,
     Sidebar,
+    Gestures,
+    TabActions,
+    AutoHide,
+    SplitView,
 }
 
 impl Kind {
@@ -21,6 +25,10 @@ impl Kind {
             "theme-policy" => Some(Self::Theme),
             "commands-policy" => Some(Self::Commands),
             "sidebar-policy" => Some(Self::Sidebar),
+            "gestures-policy" => Some(Self::Gestures),
+            "tab-actions-policy" => Some(Self::TabActions),
+            "auto-hide-policy" => Some(Self::AutoHide),
+            "split-view-policy" => Some(Self::SplitView),
             _ => None,
         }
     }
@@ -67,6 +75,26 @@ pub(crate) fn inspect(kind: Kind, path: &Path) -> Result<Value, String> {
             package.sidebar(),
             package.sidebar_presets(),
             "not a sidebar bundle",
+        )?,
+        Kind::Gestures => policy_value(
+            package.gestures(),
+            package.gestures_presets(),
+            "not a gesture bundle",
+        )?,
+        Kind::TabActions => policy_value(
+            package.tab_actions(),
+            package.tab_actions_presets(),
+            "not a tab action bundle",
+        )?,
+        Kind::AutoHide => policy_value(
+            package.auto_hide(),
+            package.auto_hide_presets(),
+            "not an auto-hide bundle",
+        )?,
+        Kind::SplitView => policy_value(
+            package.split_view(),
+            package.split_view_presets(),
+            "not a split view bundle",
         )?,
     };
     let mut result = json!({

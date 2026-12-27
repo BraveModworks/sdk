@@ -157,6 +157,7 @@ fn fingerprint(root: &Path, public: &[String]) -> String {
             "crates/sdk/Cargo.toml",
             "docs/sdk.md",
             "docs/declarative-sdk.md",
+            "docs/interaction-policies.md",
             "docs/mod-settings/README.md",
             "crates/sdk/docs/authoring.json",
         ]

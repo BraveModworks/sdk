@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "doubleClick": {
+    "action": "closeTab",
+    "includePinned": false
+  },
+  "wheel": {
+    "minIntervalMs": 80,
+    "wrap": false,
+    "reverse": false
+  }
+}
