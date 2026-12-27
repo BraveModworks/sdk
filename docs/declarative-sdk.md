@@ -49,7 +49,7 @@ package:
 
 A supported package doesn't guarantee that a host can apply it. Each host
 checks its own Brave build, grants and native adapter. The BraveModworks manager
-runs on Linux, but it can't apply mods to Brave there yet.
+applies the same package to Brave on Windows and Linux.
 
 ## Create a local author project
 
